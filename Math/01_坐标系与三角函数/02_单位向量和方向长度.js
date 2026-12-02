@@ -1,130 +1,71 @@
 import * as THREE from "three";
 
-const geometry=new THREE.SphereGeometry(5)
-const material=new THREE.MeshLambertMaterial({
-  color:0x00ffff
-})
+const group = new THREE.Group();
 
-const mesh1=new THREE.Mesh(geometry,material)
-const mesh2=new THREE.Mesh(geometry,material)
+// =========================================================
+// 1. 向量长度与归一化演示（手算原理 vs 官方 .normalize()）
+// =========================================================
+const v = new THREE.Vector3(1, 1, 0);
+const vLength = v.length(); // √(1² + 1² + 0²) = √2 ≈ 1.414
+console.log("原始向量 v 的长度:", vLength);
 
-const group=new THREE.Group()
-group.add(mesh1)
-group.add(mesh2)
+// 手算归一化：每个分量除以自身总长度
+const manualUnit = new THREE.Vector3(v.x / vLength, v.y / vLength, v.z / vLength);
+console.log("手算单位向量:", manualUnit, "长度:", manualUnit.length());
 
-const A=new THREE.Vector3(30,30,0)
-const B=new THREE.Vector3()
+// 官方归一化方法：原地将向量缩放为单位长度 1
+const apiUnit = v.clone().normalize();
+console.log("normalize() 单位向量:", apiUnit, "长度:", apiUnit.length());
 
-/* // 起点A
-const A=new THREE.Vector3(30,30,0)
-// walk表示运动的位移量和向量
-const walk=new THREE.Vector3(100,50,0)
-// const B=new THREE.Vector3()
-
-// 计算结束点xyz
-// B.x=A.x+walk.x
-// B.y=A.y+walk.y
-// B.z=A.z+walk.z 
-// B.addVectors(A,walk)
-const B=A.clone().add(walk)
-// 设置结束点
-mesh1.position.copy(A)
-mesh2.position.copy(B) */
-
-/* // 假设起点坐标是(30,30,0)，以速度v运动50秒，计算运动结束为止
-const A=new THREE.Vector3(30,30,0)
-// 向量v代表了移动的速度，速度是根号2米每秒，方向是x,y正半轴的角平分线
-const v=new THREE.Vector3(1,1,0)
-// const walk=new THREE.Vector3(v.x*50,v.y*50,v.z*50)≤
-const walk=v.clone().multiplyScalar(50)
-const B=A.clone().add(walk)
-
-mesh1.position.copy(B) */
-
-
-
-//  向量长度的计算
-/* const A=new THREE.Vector3(30,30,0)
-const B=new THREE.Vector3()
-const x1=A.x
-const x2=B.x
-const y1=A.y
-const y2=B.y
-const AO=x2-x1
-const BO=y2-y1 */
-
-// A.普通的计算对应的距离
-/* // const L=Math.sqrt(AO*AO+BO*BO)
-const L=Math.sqrt(Math.pow(B.x-A.x,2)+Math.pow(B.y-A.y,2))
-console.log(L)
-// B.用向量来计算位移量
-const AB=new THREE.Vector3()
-AB.x=B.x-A.x
-AB.y=B.y-A.y
-AB.z=B.z-A.z
-
-// 向量的长度
-const L2=AB.length()
-console.log(L2) */
-
-// C.向量减法运算
-/* const AB2=new THREE.Vector3()
-AB2.subVectors(B,A)
-const L3=AB2.length()
-console.log(L3)
-console.log('AB2',AB2); */
-
-/* // D.sub向量减法
-const AB3=B.clone().sub(A)
-console.log('AB3  ',AB3); */
-
-
-// 速度向量的计算方式
-// v代表速度向量，v的长度.length()就是速度大小
-const v=new THREE.Vector3(1,1,0)
-const vLength=v.length()
-console.log('vLength',vLength)
-
-// 向量归一化
-// 向量归一化
-v.x=v.x/vLength
-v.y=v.y/vLength
-v.z=v.z/vLength
-console.log('v',v)
-console.log('单位向量vLength',v.length())
-v.normalize()
-console.log('v.normalize',v)
-
-/* 向量方向和归一化的特性 */
-// 案例一，利用单位向量结合速度计算位移
-const direction = new THREE.Vector3(1, 1, 0);
-direction.normalize(); // direction 现在是 (0.707, 0.707, 0)，长度为1
-
+// =========================================================
+// 2. 方向与速率分离：先归一化取方向，再克隆并乘以速率
+// =========================================================
+const direction = new THREE.Vector3(1, 1, 0).normalize();
 const speed = 10;
 
-// 用纯方向乘以你想要的速度
-const velocity = direction.multiplyScalar(speed); 
-// velocity 现在是 (7.07, 7.07, 0)
+// ✅ 关键修复：先 .clone() 再 .multiplyScalar()，避免把纯方向向量 direction 原地改脏
+const velocity = direction.clone().multiplyScalar(speed);
+console.log("direction 仍保持单位长度:", direction.length()); // 1
+console.log("velocity 的速率长度:", velocity.length());      // 10
 
-// 这个最终的速度向量，它的方向和 (1,1,0) 完全一样，
-// 但它的长度 .length() 恰好就是 10！
-console.log(velocity.length()); // 输出约等于 10
+// =========================================================
+// 3. 实战案例：用单位向量确定两点方向，让立方体沿 C -> D 平移 100 单位
+// =========================================================
+const C = new THREE.Vector3(-50, 0, -50); // 起点
+const D = new THREE.Vector3(100, 0, 100); // 目标方向参照点
 
+// 起点球（青色）与目标参考点球（绿色），方便在画面中直观对比位移前后位置
+const sphereGeo = new THREE.SphereGeometry(4);
+const startMarker = new THREE.Mesh(
+  sphereGeo,
+  new THREE.MeshLambertMaterial({ color: 0x00ffff })
+);
+startMarker.position.copy(C);
 
-// 案例二：利用单位向量确定两个点对应的方向，并计算模型基于这个值的位移量
-const BoxGeometry=new THREE.BoxGeometry(10,10,10)
-const BoxMaterial=new THREE.MeshLambertMaterial({color:0x00ffff})
-const BoxMesh=new THREE.Mesh(BoxGeometry,BoxMaterial)
-BoxMesh.position.set(-50,0,-50)
-const C=new THREE.Vector3(-50,0,-50)
-const D=new THREE.Vector3(100,0,100)
-const CD=D.clone().sub(C)
-CD.normalize() //CD归一化，得到CD的单位向量，获取它的方向
-const CDVelocity=CD.clone().multiplyScalar(100) //CDVelocity是CD的单位向量乘以速度10,沿着CD反向平移100个单位
-console.log('CDVelocity的位移长度',CDVelocity.length());
-// 用一个向量表示模型平移的过程，沿着CD方向平移100长度
-BoxMesh.position.add(CDVelocity)
-group.add(BoxMesh)
+const endRefMarker = new THREE.Mesh(
+  sphereGeo,
+  new THREE.MeshLambertMaterial({ color: 0x00ff00 })
+);
+endRefMarker.position.copy(D);
+group.add(startMarker, endRefMarker);
 
+// 创建待平移的立方体，初始放在起点 C
+const boxMesh = new THREE.Mesh(
+  new THREE.BoxGeometry(10, 10, 10),
+  new THREE.MeshLambertMaterial({ color: 0xffaa00 })
+);
+boxMesh.position.copy(C);
+
+// 1）终点减起点：得到从 C 指向 D 的完整位移向量 CD = (150, 0, 150)
+const CD = D.clone().sub(C);
+// 2）归一化：剥离长度，只保留从 C 指向 D 的纯方向单位向量 ≈ (0.707, 0, 0.707)
+const dirCD = CD.clone().normalize();
+// 3）乘以目标距离 100：得到沿 CD 方向前进 100 单位的位移向量 ≈ (70.71, 0, 70.71)
+const displacement = dirCD.clone().multiplyScalar(100);
+console.log("沿 CD 方向位移长度:", displacement.length()); // 100
+
+// 4）新位置 = 当前位置 + 位移向量 -> 最终落在约 (20.71, 0, 20.71)
+boxMesh.position.add(displacement);
+group.add(boxMesh);
 
 export default group;

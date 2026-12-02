@@ -1,120 +1,106 @@
-import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import model from './mesh.js';
-import { GUI } from 'three/examples/jsm/libs/lil-gui.module.min.js';
-import TWEEN from '@tweenjs/tween.js';
+import * as THREE from "three";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { GUI } from "three/examples/jsm/libs/lil-gui.module.min.js";
+import * as TWEEN from "@tweenjs/tween.js";
+import model from "./03A_向量方向应用实战.js"; // 原目录中对应 ./mesh.js
 
-//场景
+// 1. 场景与辅助坐标系
 const scene = new THREE.Scene();
-scene.add(model); //模型对象添加到场景中
+scene.add(model);
 
-//辅助观察的坐标系
 const axesHelper = new THREE.AxesHelper(100);
 scene.add(axesHelper);
 
-// 添加辅助网格坐标
-/* const gridHelper = new THREE.GridHelper(300);
-scene.add(gridHelper); */
-//光源设置
-const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
+// 2. 光源设置
+const directionalLight = new THREE.DirectionalLight(0xffffff, 1.5);
 directionalLight.position.set(100, 60, 50);
 scene.add(directionalLight);
-const ambient = new THREE.AmbientLight(0xffffff, 0.4);
+
+const ambient = new THREE.AmbientLight(0xffffff, 0.5);
 scene.add(ambient);
 
-// 正投影相机
+// 3. 透视相机（修复原注释误写为“正投影相机”）
 const width = window.innerWidth;
 const height = window.innerHeight;
-
 const camera = new THREE.PerspectiveCamera(30, width / height, 1, 3000);
-
 camera.position.set(292, 223, 185);
 camera.lookAt(0, 0, 0);
 
-/* const dir=new THREE.Vector3(0-292,0-223,0-185)
-// 归一化得到单位向量获取视线方向
-dir.normalize() */
-
-// WebGL渲染器设置
-const renderer = new THREE.WebGLRenderer({
-  antialias: true, //开启优化锯齿
-});
-renderer.setPixelRatio(window.devicePixelRatio); //防止输出模糊
+// 4. WebGL 渲染器
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(width, height);
-
-// 将渲染器的canvas添加到body中
 document.body.appendChild(renderer.domElement);
 
-// 渲染循环 - 将动画更新合并到这里
-function render() {
-  renderer.render(scene, camera);
-  TWEEN.update();
-  requestAnimationFrame(render);
-}
-render();
-
+// 5. 轨道控制器（先于渲染循环初始化）
 const controls = new OrbitControls(camera, renderer.domElement);
-// controls是控制器，target是控制器的目标点，set是设置控制器的目标点
 controls.target.set(0, 0, 0);
 controls.update();
-// 画布跟随窗口变化
-window.onresize = function () {
-  const width = window.innerWidth;
-  const height = window.innerHeight;
 
-  // 1. 更新渲染器尺寸
-  renderer.setSize(width, height);
-
-  // 2. 更新相机的宽高比
-  camera.aspect = width / height;
-
-  // 3. 应用更改
-  camera.updateProjectionMatrix();
-};
-// 保存视线数据
+// 6. 获取相机当前的视线单位方向向量（朝向屏幕内部）
+camera.updateMatrixWorld();
 const dir = new THREE.Vector3();
-// 获取相机的视线方向，这个会自动转化为单位向量
-camera.getWorldDirection(dir);
+camera.getWorldDirection(dir); // 自动归一化，dir.length() === 1
 
-const dis = dir.clone().multiplyScalar(200);
-console.log('dis.length', dis.length());
-
-/* // 相机视角平移
-camera.position.add(dis); */
-createTweenAnimation(camera.position, camera.position.clone().add(dis));
-function createTweenAnimation(pos, targetPos) {
-  new TWEEN.Tween({
-    x: pos.x,
-    y: pos.y,
-    z: pos.z,
-  })
-    .to(
-      {
-        x: targetPos.x,
-        y: targetPos.y,
-        z: targetPos.z,
-      },
-      1500
-    )
-    .onUpdate(obj => {
-      camera.position.set(obj.x, obj.y, obj.z);
-      camera.lookAt(0, 0, 0);
-      controls.target.set(0, 0, 0);
-      controls.update();
-    })
-    .start()
-    .easing(TWEEN.Easing.Cubic.InOut);
-}
+// 备份相机初始位置，作为后续沿视线推进的起点基准
 const pos0 = camera.position.clone();
-const gui = new GUI();
 
-requestAnimationFrame(() => {
-  gui
-    .add({ L: 0 }, 'L', 0, 200)
-    .step(1)
-    .onChange(v => {
-      const dis = dir.clone().multiplyScalar(v);
-      const newPos = pos0.clone().add(dis);
-      camera.position.copy(newPos);
-    });
+// 统一状态对象：让 Tween 动画与 GUI 滑块共用同一个推进距离 L
+const state = { L: 0 };
+
+/**
+ * 根据沿视线推进的距离 distance 更新相机位置
+ * 数学原理：新位置 = 初始位置 pos0 + 视线单位方向 dir × 距离 distance
+ * @param {number} distance 沿相机视线向前的推进距离
+ */
+function applyCameraOffset(distance) {
+  const displacement = dir.clone().multiplyScalar(distance);
+  camera.position.copy(pos0).add(displacement);
+  camera.lookAt(controls.target);
+  controls.update();
+}
+
+// 7. 使用 Tween.js v23+ 推荐的 Group 管理补间动画（避免全局 TWEEN.update() 弃用警告）
+const tweenGroup = new TWEEN.Group();
+let activeTween = new TWEEN.Tween(state, tweenGroup)
+  .to({ L: 200 }, 1500)
+  .easing(TWEEN.Easing.Cubic.InOut) // 规范写法：先配 easing，再调 start
+  .onUpdate(() => {
+    applyCameraOffset(state.L);
+  })
+  .onComplete(() => {
+    activeTween = null;
+  })
+  .start();
+
+// 8. GUI 调试面板：监听同一个 state.L，彻底消除动画与滑块打架/跳变
+const gui = new GUI();
+gui
+  .add(state, "L", 0, 200, 1)
+  .name("沿视线推进距离 L")
+  .listen() // 动画播放时滑块自动同步前进到 200
+  .onChange((value) => {
+    // 若动画还在播时用户手动拖滑块，立即停止 Tween 交出控制权
+    if (activeTween) {
+      activeTween.stop();
+      activeTween = null;
+    }
+    applyCameraOffset(value);
+  });
+
+// 9. 窗口自适应
+window.addEventListener("resize", () => {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
 });
+
+// 10. 渲染循环
+function render(time) {
+  tweenGroup.update(time);
+  renderer.render(scene, camera);
+  requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
