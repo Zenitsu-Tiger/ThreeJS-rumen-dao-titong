@@ -1,92 +1,80 @@
-import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import model from './mesh.js';
-import { GUI } from 'three/examples/jsm/libs/lil-gui.module.min.js';
-import TWEEN from '@tweenjs/tween.js';
+import * as THREE from "three";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import model from "./mesh.js";
 
-//场景
+// 1. 场景与辅助参考（开启地面网格，便于直观观察位移）
 const scene = new THREE.Scene();
-scene.add(model); //模型对象添加到场景中
+scene.add(model);
 
-//辅助观察的坐标系
 const axesHelper = new THREE.AxesHelper(100);
 scene.add(axesHelper);
 
-// 添加辅助网格坐标
-/* const gridHelper = new THREE.GridHelper(300);
-scene.add(gridHelper); */
-//光源设置
+const gridHelper = new THREE.GridHelper(300, 30);
+scene.add(gridHelper);
+
+// 2. 光源设置
 const directionalLight = new THREE.DirectionalLight(0xffffff, 2);
 directionalLight.position.set(10, 60, 50);
 scene.add(directionalLight);
+
 const ambient = new THREE.AmbientLight(0xffffff, 0.4);
 scene.add(ambient);
 
-// 正投影相机
+// 3. 透视相机（修正原注释误写为“正投影相机”）
 const width = window.innerWidth;
 const height = window.innerHeight;
-
 const camera = new THREE.PerspectiveCamera(30, width / height, 1, 3000);
-
 camera.position.set(292, 223, 185);
 camera.lookAt(0, 0, 0);
 
-/* const dir=new THREE.Vector3(0-292,0-223,0-185)
-// 归一化得到单位向量获取视线方向
-dir.normalize() */
-
-// WebGL渲染器设置
-const renderer = new THREE.WebGLRenderer({
-  antialias: true, //开启优化锯齿
-});
-renderer.setPixelRatio(window.devicePixelRatio); //防止输出模糊
+// 4. WebGL 渲染器
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(width, height);
-
-// 将渲染器的canvas添加到body中
 document.body.appendChild(renderer.domElement);
-let t = 0;
+
+// 5. 轨道控制器（先于渲染循环初始化，避免首帧顺序隐患）
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0, 0);
+controls.update();
+
+// 6. 匀速运动参数
+// 速度向量 v：每秒沿 +X 走 10、沿 +Z 走 10（总速率 = √(10² + 10²) ≈ 14.14 单位/秒）
 const v = new THREE.Vector3(10, 0, 10);
 const clock = new THREE.Clock();
+
+// 备份模型根组 group 的初始位置 (0, 0, 0)
+// 注意：mesh.js 里把立方体放在了 group 内部的 (0, 100, 0)，因此立方体视觉上从高度 100 出发
 const pos0 = model.position.clone();
-console.log('model.position', model.position);
+let t = 0; // 累计经过的总时间（秒）
 
-// 渲染循环 - 将动画更新合并到这里
+// 7. 渲染循环（已移除未使用的 GUI 与已弃用的全局 TWEEN.update()）
 function render() {
-  /* 匀速计算法则 */
-  // 获取每次渲染的时间间隔
-  const spt = clock.getDelta();
-  // 更新时间
-  t += spt;
-  // v*t 速度x时间获取位移长度
-  // 也就是在t时间内，以速度v运动的位移量
-  const dis = v.clone().multiplyScalar(t);
-  // 匀速运动
-  const newPos = pos0.clone().add(dis);
+  // 限制单帧最大时间差为 0.05s，防止切换浏览器标签页后回来瞬间瞬移
+  const spt = Math.min(clock.getDelta(), 0.05);
 
-  // 累加
-  // model.position.add(dis);
+  // 写法 A（基于总时间 t）：总位移 = 速度 × 总时间，再叠加到初始基准 pos0
+  t += spt;
+  const totalDis = v.clone().multiplyScalar(t);
+  const newPos = pos0.clone().add(totalDis);
   model.position.copy(newPos);
+
+  /*
+  // 写法 B（基于帧间隔 spt 逐帧累加）：单帧位移 = 速度 × 帧间隔
+  const frameDis = v.clone().multiplyScalar(spt);
+  model.position.add(frameDis);
+  */
+
   renderer.render(scene, camera);
-  TWEEN.update();
   requestAnimationFrame(render);
 }
 render();
 
-const controls = new OrbitControls(camera, renderer.domElement);
-// controls是控制器，target是控制器的目标点，set是设置控制器的目标点
-controls.target.set(0, 0, 0);
-controls.update();
-// 画布跟随窗口变化
-window.onresize = function () {
-  const width = window.innerWidth;
-  const height = window.innerHeight;
-
-  // 1. 更新渲染器尺寸
-  renderer.setSize(width, height);
-
-  // 2. 更新相机的宽高比
-  camera.aspect = width / height;
-
-  // 3. 应用更改
+// 8. 窗口自适应
+window.addEventListener("resize", () => {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w / h;
   camera.updateProjectionMatrix();
-};
+});
