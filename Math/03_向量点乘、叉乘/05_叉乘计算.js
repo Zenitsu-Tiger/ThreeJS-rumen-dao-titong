@@ -30,6 +30,7 @@ const c = new THREE.Vector3();
 /* 叉乘的顺序会影响c的方向 */
 // 向量a叉乘b的结果=>c
 c.crossVectors(a, b);
+console.log('a × b 叉乘结果', c);
 //  向量b叉乘a的结果=>c
 // c.crossVectors(b, a);
 // 叉乘的另一种计算方式

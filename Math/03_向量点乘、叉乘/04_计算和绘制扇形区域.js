@@ -24,7 +24,7 @@ model.add(mesh);
 person.position.set(0, 0, 20); //人位置
 mesh.position.set(2, 0, -30); //物体位置
 
-// a向量:render正前方沿着z轴负半轴
+// a向量：人的正前方沿着z轴负半轴
 const a = new THREE.Vector3(0, 0, -1);
 // 人前方扇形半径
 const R = 20;
@@ -130,15 +130,10 @@ const cos = a.dot(b);
 const rad = THREE.MathUtils.degToRad(angle);
 // 目标的角度范围的对应余弦值
 const rangeCos = Math.cos(rad / 2);
-if (L < R) {
-  if (cos > rangeCos) {
-    console.log('物体在扇形的范围内');
-    // 可以改变物体颜色表示在范围内
-    mesh.material.color.setHex(0x00ff00); // 绿色表示在范围内
-  } else {
-    console.log('物体在扇形范围外');
-    mesh.material.color.setHex(0xff0000); // 红色表示在范围外
-  }
+if (L < R && cos > rangeCos) {
+  console.log('物体在扇形的范围内');
+  // 可以改变物体颜色表示在范围内
+  mesh.material.color.setHex(0x00ff00); // 绿色表示在范围内
 } else {
   console.log('物体在扇形范围外');
   mesh.material.color.setHex(0xff0000); // 红色表示在范围外

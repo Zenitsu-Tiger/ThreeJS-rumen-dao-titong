@@ -1,8 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import model from './08_叉乘计算三角形法线.js';
-import { GUI } from 'three/examples/jsm/libs/lil-gui.module.min.js';
-import TWEEN from '@tweenjs/tween.js';
+// 可按需切换本节其他模块：01_点乘运算.js ~ 10_利用叉乘计算物体表面积.js、mesh.js
 
 //场景
 const scene = new THREE.Scene();
@@ -22,7 +21,7 @@ scene.add(directionalLight);
 const ambient = new THREE.AmbientLight(0xffffff, 0.4);
 scene.add(ambient);
 
-// 正投影相机
+// 透视投影相机
 const width = window.innerWidth;
 const height = window.innerHeight;
 
@@ -45,18 +44,18 @@ renderer.setSize(width, height);
 // 将渲染器的canvas添加到body中
 document.body.appendChild(renderer.domElement);
 
-// 渲染循环 - 将动画更新合并到这里
-function render() {
-  renderer.render(scene, camera);
-  TWEEN.update();
-  requestAnimationFrame(render);
-}
-render();
-
 const controls = new OrbitControls(camera, renderer.domElement);
 // controls是控制器，target是控制器的目标点，set是设置控制器的目标点
 controls.target.set(0, 0, 0);
 controls.update();
+
+// 渲染循环
+function render() {
+  renderer.render(scene, camera);
+  requestAnimationFrame(render);
+}
+render();
+
 // 画布跟随窗口变化
 window.onresize = function () {
   const width = window.innerWidth;

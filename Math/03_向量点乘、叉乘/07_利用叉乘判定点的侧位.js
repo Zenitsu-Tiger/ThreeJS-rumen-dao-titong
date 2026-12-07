@@ -29,7 +29,7 @@ geometry.attributes.position = new THREE.BufferAttribute(vertices, 3);
 const material = new THREE.LineBasicMaterial({
   color: 0xffff00,
 });
-const line = new THREE.LineLoop(geometry, material);
+const line = new THREE.Line(geometry, material);
 group.add(line);
 
 const a1 = A.clone().sub(p1);
@@ -53,13 +53,13 @@ group.add(
 group.add(new THREE.ArrowHelper(c1.clone().normalize(), p1, 50, 0x0000ff));
 group.add(new THREE.ArrowHelper(c2.clone().normalize(), p2, 50, 0x0000ff));
 
-const cos = c1.normalize().dot(c2.normalize());
+const cos = c1.clone().normalize().dot(c2.clone().normalize());
 console.log('cos', cos);
 
-// 方向完全一致 0度 cosθ 1
-// 方向完全相反 180度 cosθ -1
-// 方向垂直 90度 cosθ 0
-if (cos > 0.5) {
+// 共面时两个叉乘向量要么同向（cos = 1）要么反向（cos = -1）；若某点落在直线 AB 上则叉乘为零向量
+if (c1.lengthSq() === 0 || c2.lengthSq() === 0) {
+  console.log('至少有一个点位于直线 AB 上');
+} else if (cos > 0) {
   console.log('方向相同，两点在线段同侧');
 } else {
   console.log('方向相反，两点在线段异侧');

@@ -23,9 +23,9 @@ const a = p2.clone().sub(p1);
 const b = p3.clone().sub(p2);
 const c = a.clone().cross(b);
 const normal = c.clone().normalize();
+console.log('三角形单位法线', normal);
 
 const arrow = new THREE.ArrowHelper(normal, p3, 50, 0x0000ff);
-group.add(arrow);
 group.add(mesh, arrow);
 
 export default group;

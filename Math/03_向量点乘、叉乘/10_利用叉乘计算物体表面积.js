@@ -14,6 +14,7 @@ let S = 0; //模型表面积
 console.log('index', index);
 console.log('pos', pos);
 
+// 注：BoxGeometry 带有索引缓冲（geometry.index）；若是无索引几何体（index === null），直接按 pos.count 步长 3 遍历即可
 for (let i = 0; i < index.count; i += 3) {
   // 每个三角形对应的三个顶点的索引
   const i1 = index.getX(i);
@@ -24,10 +25,9 @@ for (let i = 0; i < index.count; i += 3) {
   const p1 = new THREE.Vector3(pos.getX(i1), pos.getY(i1), pos.getZ(i1));
   const p2 = new THREE.Vector3(pos.getX(i2), pos.getY(i2), pos.getZ(i2));
   const p3 = new THREE.Vector3(pos.getX(i3), pos.getY(i3), pos.getZ(i3));
-  S += AreaOfTriangle(p1, p2, p3);
-  console.log('p1', p1, 'p2', p2, 'p3', p3);
-
   const area = AreaOfTriangle(p1, p2, p3);
+  S += area;
+  console.log('p1', p1, 'p2', p2, 'p3', p3);
   console.log('area', area);
 }
 console.log('S', S);

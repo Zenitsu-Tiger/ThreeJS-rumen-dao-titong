@@ -7,7 +7,7 @@ const B = new THREE.Vector3(100, 0, 0);
 // 直线外一点p
 const p = new THREE.Vector3(50, 0, 30);
 
-// 小球可视化四个坐标点
+// 小球可视化三个坐标点
 const group = new THREE.Group();
 const AMesh = createSphereMesh(0xffff00, 2);
 AMesh.position.copy(A);

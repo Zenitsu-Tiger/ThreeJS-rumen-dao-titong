@@ -7,7 +7,7 @@ const group = new THREE.Group();
 const loader = new GLTFLoader();
 const person = new THREE.Group();
 group.add(person);
-loader.load('../人.glb', function (gltf) {
+loader.load('./人.glb', function (gltf) {
   gltf.scene.scale.set(10, 10, 10);
   person.add(gltf.scene);
 });
@@ -23,7 +23,7 @@ group.add(mesh);
 // 已知条件
 person.position.set(0, 0, 20); //人位置
 
-// a向量:render正前方沿着z轴负半轴
+// a向量：人的正前方沿着z轴负半轴
 const a = new THREE.Vector3(0, 0, -30);
 const arrowA = new THREE.ArrowHelper(
   a.clone().normalize(),
@@ -46,18 +46,21 @@ const arrowB = new THREE.ArrowHelper(
 group.add(arrowB);
 
 const c = a.clone().cross(b);
-c.normalize();
-const arrowC = new THREE.ArrowHelper(
-  c.clone().normalize(),
-  person.position,
-  10,
-  0x0000ff
-);
-group.add(arrowC);
+if (c.lengthSq() > 0) {
+  const arrowC = new THREE.ArrowHelper(
+    c.clone().normalize(),
+    person.position,
+    10,
+    0x0000ff
+  );
+  group.add(arrowC);
+}
 
 if (c.y < 0) {
   console.log('物体在人的右侧');
-} else {
+} else if (c.y > 0) {
   console.log('物体在人的左侧');
+} else {
+  console.log('物体在人的正前方或正后方（共线）');
 }
 export default group;

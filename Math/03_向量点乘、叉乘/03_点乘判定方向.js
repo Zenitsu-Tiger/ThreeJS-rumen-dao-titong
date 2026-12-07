@@ -33,7 +33,9 @@ b.normalize();
 const dot = a.dot(b);
 if (dot > 0) {
   console.log('物体在人的前方');
-} else {
+} else if (dot < 0) {
   console.log('物体在人的后方');
+} else {
+  console.log('物体在人的正侧方（与正前方垂直）');
 }
 export default model;
