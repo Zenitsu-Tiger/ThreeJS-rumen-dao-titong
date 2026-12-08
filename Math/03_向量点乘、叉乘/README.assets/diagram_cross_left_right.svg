@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 320" width="860" height="320">
+  <defs>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ade80"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171"/>
+    </marker>
+    <marker id="arr-y" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="arr-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="860" height="320" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="22" y="32" fill="#f1f5f9" font-family="'Microsoft YaHei', sans-serif" font-size="15.5" font-weight="bold">叉乘判左右（06_利用叉乘判定方位.js）：从头顶俯视 XZ 平面 + 右手法则</text>
+  <line x1="18" y1="45" x2="842" y2="45" stroke="#30363d" stroke-width="1"/>
+
+  <!-- 左图：物体在左侧 (c.y > 0) -->
+  <rect x="20" y="58" width="400" height="244" rx="8" fill="#0d1117" stroke="#22c55e" stroke-width="1.2"/>
+  <text x="36" y="82" fill="#4ade80" font-family="'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="bold">情况 1：物体在人的左侧（-X）→ c.y &gt; 0</text>
+
+  <!-- 原点人位置 (245, 228) -->
+  <line x1="65" y1="228" x2="385" y2="228" stroke="#475569" stroke-width="1" marker-end="url(#arr-m)"/>
+  <text x="355" y="244" fill="#94a3b8" font-family="Consolas, monospace" font-size="11">+X (右)</text>
+  <text x="65" y="244" fill="#94a3b8" font-family="Consolas, monospace" font-size="11">-X (左)</text>
+
+  <!-- 向量 a: 正前方 -Z -->
+  <line x1="245" y1="228" x2="245" y2="112" stroke="#4ade80" stroke-width="3" marker-end="url(#arr-g)"/>
+  <text x="255" y="122" fill="#4ade80" font-family="Consolas, monospace" font-size="12" font-weight="bold">a = (0, 0, -30)</text>
+  <text x="255" y="138" fill="#86efac" font-family="'Microsoft YaHei', sans-serif" font-size="11">人的正前方 (-Z)</text>
+
+  <!-- 向量 b: 指向左侧物体 (-20, 0, -50) -->
+  <line x1="245" y1="228" x2="150" y2="112" stroke="#f87171" stroke-width="3" marker-end="url(#arr-r)"/>
+  <rect x="136" y="96" width="18" height="18" rx="3" fill="#22d3ee" stroke="#083344" stroke-width="1.5"/>
+  <text x="48" y="110" fill="#22d3ee" font-family="'Microsoft YaHei', sans-serif" font-size="12" font-weight="bold">物体在左侧</text>
+  <text x="48" y="126" fill="#fca5a5" font-family="Consolas, monospace" font-size="11">b = (-20, 0, -50)</text>
+
+  <!-- 逆时针转角弧线 a -> b -->
+  <path d="M 245 168 A 60 60 0 0 0 207 181" fill="none" stroke="#fbbf24" stroke-width="2.5" marker-end="url(#arr-y)"/>
+  <text x="172" y="164" fill="#fbbf24" font-family="'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="bold">逆时针转</text>
+
+  <!-- 右手拇指朝上符号 ⊙ -->
+  <circle cx="245" cy="228" r="11" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2"/>
+  <circle cx="245" cy="228" r="3.5" fill="#93c5fd"/>
+  <text x="265" y="218" fill="#60a5fa" font-family="'Microsoft YaHei', sans-serif" font-size="12" font-weight="bold">⊙ 拇指戳出屏幕 (+Y)</text>
+
+  <text x="36" y="270" fill="#e2e8f0" font-family="Consolas, monospace" font-size="12">c = a × b = (0, +600, 0)  →  c.y &gt; 0</text>
+  <text x="36" y="290" fill="#86efac" font-family="'Microsoft YaHei', sans-serif" font-size="11.5">右手四指从 a 弯向左侧 b，大拇指竖直朝天 (+Y)！</text>
+
+  <!-- 右图：物体在右侧 (c.y < 0) -->
+  <rect x="440" y="58" width="400" height="244" rx="8" fill="#0d1117" stroke="#f87171" stroke-width="1.2"/>
+  <text x="456" y="82" fill="#f87171" font-family="'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="bold">情况 2：物体在人的右侧（+X）→ c.y &lt; 0</text>
+
+  <!-- 原点人位置 (585, 228) -->
+  <line x1="475" y1="228" x2="805" y2="228" stroke="#475569" stroke-width="1" marker-end="url(#arr-m)"/>
+  <text x="765" y="244" fill="#94a3b8" font-family="Consolas, monospace" font-size="11">+X (右)</text>
+  <text x="475" y="244" fill="#94a3b8" font-family="Consolas, monospace" font-size="11">-X (左)</text>
+
+  <!-- 向量 a: 正前方 -Z -->
+  <line x1="585" y1="228" x2="585" y2="112" stroke="#4ade80" stroke-width="3" marker-end="url(#arr-g)"/>
+  <text x="470" y="122" fill="#4ade80" font-family="Consolas, monospace" font-size="12" font-weight="bold">a = (0, 0, -30)</text>
+  <text x="488" y="138" fill="#86efac" font-family="'Microsoft YaHei', sans-serif" font-size="11">人的正前方 (-Z)</text>
+
+  <!-- 向量 b: 指向右侧物体 (+20, 0, -50) -->
+  <line x1="585" y1="228" x2="680" y2="112" stroke="#f87171" stroke-width="3" marker-end="url(#arr-r)"/>
+  <rect x="676" y="96" width="18" height="18" rx="3" fill="#22d3ee" stroke="#083344" stroke-width="1.5"/>
+  <text x="702" y="110" fill="#22d3ee" font-family="'Microsoft YaHei', sans-serif" font-size="12" font-weight="bold">物体在右侧</text>
+  <text x="702" y="126" fill="#fca5a5" font-family="Consolas, monospace" font-size="11">b = (20, 0, -50)</text>
+
+  <!-- 顺时针转角弧线 a -> b -->
+  <path d="M 585 168 A 60 60 0 0 1 623 181" fill="none" stroke="#fbbf24" stroke-width="2.5" marker-end="url(#arr-y)"/>
+  <text x="615" y="164" fill="#fbbf24" font-family="'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="bold">顺时针转</text>
+
+  <!-- 右手拇指朝下符号 ⊗ -->
+  <circle cx="585" cy="228" r="11" fill="#450a0a" stroke="#f87171" stroke-width="2"/>
+  <line x1="579" y1="222" x2="591" y2="234" stroke="#fca5a5" stroke-width="2"/>
+  <line x1="591" y1="222" x2="579" y2="234" stroke="#fca5a5" stroke-width="2"/>
+  <text x="605" y="218" fill="#fca5a5" font-family="'Microsoft YaHei', sans-serif" font-size="12" font-weight="bold">⊗ 拇指扎进屏幕 (-Y)</text>
+
+  <text x="456" y="270" fill="#e2e8f0" font-family="Consolas, monospace" font-size="12">c = a × b = (0, -600, 0)  →  c.y &lt; 0</text>
+  <text x="456" y="290" fill="#fca5a5" font-family="'Microsoft YaHei', sans-serif" font-size="11.5">右手四指从 a 弯向右侧 b，大拇指竖直扎地 (-Y)！</text>
+</svg>

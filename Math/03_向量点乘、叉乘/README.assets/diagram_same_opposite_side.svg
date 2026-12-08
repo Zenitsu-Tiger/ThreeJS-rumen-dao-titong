@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 325" width="860" height="325">
+  <defs>
+    <marker id="a-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171"/>
+    </marker>
+    <marker id="a-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ade80"/>
+    </marker>
+    <marker id="a-y" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="860" height="325" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="22" y="32" fill="#f1f5f9" font-family="'Microsoft YaHei', sans-serif" font-size="15.5" font-weight="bold">叉乘 + 点乘判线段同侧 / 异侧（07_利用叉乘判定点的侧位.js）：马路两侧看车模型</text>
+  <line x1="18" y1="45" x2="842" y2="45" stroke="#30363d" stroke-width="1"/>
+
+  <!-- ==================== 左图：同侧 ==================== -->
+  <rect x="20" y="58" width="400" height="250" rx="8" fill="#0d1117" stroke="#22c55e" stroke-width="1.2"/>
+  <text x="36" y="82" fill="#4ade80" font-family="'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="bold">① 同侧：两人都站在马路下侧 → 绕行方向一致</text>
+
+  <!-- 线段 AB -->
+  <line x1="75" y1="138" x2="365" y2="138" stroke="#facc15" stroke-width="3.5"/>
+  <circle cx="75" cy="138" r="5.5" fill="#facc15"/><text x="64" y="124" fill="#fef08a" font-family="Consolas, monospace" font-size="12" font-weight="bold">A(0,0,10)</text>
+  <circle cx="365" cy="138" r="5.5" fill="#facc15"/><text x="315" y="124" fill="#fef08a" font-family="Consolas, monospace" font-size="12" font-weight="bold">B(100,0,10)</text>
+
+  <!-- p1 = (135, 228), p2 = (305, 228) -->
+  <!-- p1 -> A, B -->
+  <line x1="135" y1="228" x2="80" y2="144" stroke="#f87171" stroke-width="2" marker-end="url(#a-r)"/>
+  <line x1="135" y1="228" x2="356" y2="142" stroke="#4ade80" stroke-width="2" marker-end="url(#a-g)"/>
+  <!-- p1 顺时针弧 -->
+  <path d="M 116 198 A 35 35 0 0 1 163 214" fill="none" stroke="#fbbf24" stroke-width="2" marker-end="url(#a-y)"/>
+  <circle cx="135" cy="228" r="9" fill="#450a0a" stroke="#f87171" stroke-width="1.8"/>
+  <line x1="130" y1="223" x2="140" y2="233" stroke="#fca5a5" stroke-width="1.8"/>
+  <line x1="140" y1="223" x2="130" y2="233" stroke="#fca5a5" stroke-width="1.8"/>
+  <text x="115" y="254" fill="#e2e8f0" font-family="Consolas, monospace" font-size="12" font-weight="bold">p1 (c1 朝下⊗)</text>
+
+  <!-- p2 -> A, B -->
+  <line x1="305" y1="228" x2="84" y2="142" stroke="#f87171" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#a-r)"/>
+  <line x1="305" y1="228" x2="360" y2="144" stroke="#4ade80" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#a-g)"/>
+  <!-- p2 顺时针弧 -->
+  <path d="M 274 214 A 35 35 0 0 1 324 198" fill="none" stroke="#fbbf24" stroke-width="2" marker-end="url(#a-y)"/>
+  <circle cx="305" cy="228" r="9" fill="#450a0a" stroke="#f87171" stroke-width="1.8"/>
+  <line x1="300" y1="223" x2="310" y2="233" stroke="#fca5a5" stroke-width="1.8"/>
+  <line x1="310" y1="223" x2="300" y2="233" stroke="#fca5a5" stroke-width="1.8"/>
+  <text x="274" y="254" fill="#e2e8f0" font-family="Consolas, monospace" font-size="12" font-weight="bold">p2 (c2 朝下⊗)</text>
+
+  <text x="36" y="279" fill="#86efac" font-family="'Microsoft YaHei', sans-serif" font-size="12">两人看 A→B 都是顺时针：c1 与 c2 同朝 -Y</text>
+  <text x="36" y="297" fill="#4ade80" font-family="Consolas, monospace" font-size="12" font-weight="bold">单位点乘 ĉ1 · ĉ2 = +1  →  同侧 ✅</text>
+
+  <!-- ==================== 右图：异侧 ==================== -->
+  <rect x="440" y="58" width="400" height="250" rx="8" fill="#0d1117" stroke="#f87171" stroke-width="1.2"/>
+  <text x="456" y="82" fill="#f87171" font-family="'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="bold">② 异侧：p2 跑到马路上侧 → 绕行方向反转</text>
+
+  <!-- 线段 AB 居中 y=175 -->
+  <line x1="495" y1="175" x2="785" y2="175" stroke="#facc15" stroke-width="3.5"/>
+  <circle cx="495" cy="175" r="5.5" fill="#facc15"/><text x="462" y="179" fill="#fef08a" font-family="Consolas, monospace" font-size="12" font-weight="bold">A</text>
+  <circle cx="785" cy="175" r="5.5" fill="#facc15"/><text x="795" y="179" fill="#fef08a" font-family="Consolas, monospace" font-size="12" font-weight="bold">B</text>
+
+  <!-- p1 下侧 (555, 240) -->
+  <line x1="555" y1="240" x2="500" y2="181" stroke="#f87171" stroke-width="2" marker-end="url(#a-r)"/>
+  <line x1="555" y1="240" x2="776" y2="178" stroke="#4ade80" stroke-width="2" marker-end="url(#a-g)"/>
+  <path d="M 535 218 A 30 30 0 0 1 584 229" fill="none" stroke="#fbbf24" stroke-width="2" marker-end="url(#a-y)"/>
+  <circle cx="555" cy="240" r="9" fill="#450a0a" stroke="#f87171" stroke-width="1.8"/>
+  <line x1="550" y1="235" x2="560" y2="245" stroke="#fca5a5" stroke-width="1.8"/>
+  <line x1="560" y1="235" x2="550" y2="245" stroke="#fca5a5" stroke-width="1.8"/>
+  <text x="572" y="246" fill="#fca5a5" font-family="Consolas, monospace" font-size="12" font-weight="bold">p1：顺时针 → c1 朝下⊗ (-Y)</text>
+
+  <!-- p2 上侧 (725, 110) -->
+  <line x1="725" y1="110" x2="504" y2="172" stroke="#f87171" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#a-r)"/>
+  <line x1="725" y1="110" x2="780" y2="169" stroke="#4ade80" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#a-g)"/>
+  <!-- p2 逆时针弧：从指向A(左下)到指向B(右下) -->
+  <path d="M 696 121 A 30 30 0 0 0 745 132" fill="none" stroke="#38bdf8" stroke-width="2" marker-end="url(#a-y)"/>
+  <circle cx="725" cy="110" r="9" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.8"/>
+  <circle cx="725" cy="110" r="3" fill="#93c5fd"/>
+  <text x="512" y="114" fill="#93c5fd" font-family="Consolas, monospace" font-size="12" font-weight="bold">p2：逆时针 → c2 朝上⊙ (+Y)</text>
+
+  <text x="456" y="279" fill="#fca5a5" font-family="'Microsoft YaHei', sans-serif" font-size="12">一个顺时针、一个逆时针：c1 与 c2 一上一下</text>
+  <text x="456" y="297" fill="#f87171" font-family="Consolas, monospace" font-size="12" font-weight="bold">单位点乘 ĉ1 · ĉ2 = -1  →  异侧 ⚡</text>
+</svg>
