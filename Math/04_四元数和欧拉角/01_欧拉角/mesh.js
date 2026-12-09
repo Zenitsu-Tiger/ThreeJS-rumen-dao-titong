@@ -4,6 +4,7 @@ const group = new THREE.Group();
 const loader = new GLTFLoader();
 loader.load('./bf109.glb', gltf => {
   const model = gltf.scene;
+  // 注意：下方 model.rotation.copy(Euler) 会整体覆盖这里的初始 y 轴旋转
   model.rotation.y = -Math.PI / 2;
   model.scale.set(5, 5, 5);
   console.log('model', model);

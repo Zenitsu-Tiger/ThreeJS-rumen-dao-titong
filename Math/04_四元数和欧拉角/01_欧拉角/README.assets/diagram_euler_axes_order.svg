@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 365" width="880" height="365">
+  <defs>
+    <marker id="eu-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171"/>
+    </marker>
+    <marker id="eu-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ade80"/>
+    </marker>
+    <marker id="eu-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#60a5fa"/>
+    </marker>
+    <marker id="eu-y" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="880" height="365" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="22" y="32" fill="#f1f5f9" font-family="'Microsoft YaHei', sans-serif" font-size="15.5" font-weight="bold">欧拉角三大核心：Three.js 三轴旋转动作（更正原笔记）与万向节锁直觉</text>
+  <line x1="18" y1="45" x2="862" y2="45" stroke="#30363d" stroke-width="1"/>
+
+  <!-- ==================== 左面板：Three.js 三轴动作 ==================== -->
+  <rect x="20" y="58" width="408" height="290" rx="8" fill="#0d1117" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="36" y="82" fill="#38bdf8" font-family="'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="bold">① Three.js 惯例（头朝 +Y，脸朝 -Z，右耳朝 +X）</text>
+
+  <!-- 中心人/机身原点 (215, 185) -->
+  <!-- Y轴 (绿, 向上) -->
+  <line x1="215" y1="255" x2="215" y2="105" stroke="#4ade80" stroke-width="2.5" marker-end="url(#eu-g)"/>
+  <text x="225" y="114" fill="#4ade80" font-family="Consolas, monospace" font-size="12" font-weight="bold">+Y (Yaw 偏航·左右摇头)</text>
+  <!-- 绕Y旋转环 -->
+  <ellipse cx="215" cy="134" rx="28" ry="9" fill="none" stroke="#4ade80" stroke-width="1.6" stroke-dasharray="4 3"/>
+
+  <!-- X轴 (红, 向右) -->
+  <line x1="115" y1="185" x2="325" y2="185" stroke="#f87171" stroke-width="2.5" marker-end="url(#eu-r)"/>
+  <text x="242" y="206" fill="#f87171" font-family="Consolas, monospace" font-size="11.5" font-weight="bold">+X (Pitch 俯仰·点头)</text>
+  <!-- 绕X旋转环 -->
+  <ellipse cx="285" cy="185" rx="9" ry="26" fill="none" stroke="#f87171" stroke-width="1.6" stroke-dasharray="4 3"/>
+
+  <!-- Z轴 (蓝, 朝前下方 +Z / 朝后上方 -Z) -->
+  <line x1="255" y1="150" x2="155" y2="238" stroke="#60a5fa" stroke-width="2.5" marker-end="url(#eu-b)"/>
+  <text x="48" y="255" fill="#60a5fa" font-family="Consolas, monospace" font-size="12" font-weight="bold">+Z (Roll 滚转·歪脖子翻滚)</text>
+  <!-- 绕Z旋转环 -->
+  <ellipse cx="176" cy="220" rx="20" ry="12" transform="rotate(-40 176 220)" fill="none" stroke="#60a5fa" stroke-width="1.6" stroke-dasharray="4 3"/>
+
+  <!-- 中心机头简化图标 -->
+  <circle cx="215" cy="185" r="14" fill="#1e293b" stroke="#e2e8f0" stroke-width="1.8"/>
+  <text x="215" y="189" text-anchor="middle" fill="#f8fafc" font-family="'Microsoft YaHei', sans-serif" font-size="11" font-weight="bold">机</text>
+
+  <!-- 底部三行口诀 -->
+  <text x="36" y="284" fill="#fca5a5" font-family="'Microsoft YaHei', sans-serif" font-size="11.5">• 绕 X 轴 = Pitch（俯仰）：抬头 / 低头</text>
+  <text x="36" y="304" fill="#86efac" font-family="'Microsoft YaHei', sans-serif" font-size="11.5">• 绕 Y 轴 = Yaw（偏航）：向左看 / 向右看</text>
+  <text x="36" y="324" fill="#93c5fd" font-family="'Microsoft YaHei', sans-serif" font-size="11.5">• 绕 Z 轴 = Roll（滚转）：歪头 / 飞机侧翻滚筒</text>
+  <text x="36" y="341" fill="#94a3b8" font-family="'Microsoft YaHei', sans-serif" font-size="10.5">（注：若某外部模型初始机头朝 X 轴，则各轴动作需按模型自身局部轴对应）</text>
+
+  <!-- ==================== 右面板：万向节锁 Gimbal Lock ==================== -->
+  <rect x="444" y="58" width="416" height="290" rx="8" fill="#0d1117" stroke="#f87171" stroke-width="1.2"/>
+  <text x="460" y="82" fill="#f87171" font-family="'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="bold">② 欧拉角的死穴：万向节锁（Gimbal Lock）</text>
+
+  <!-- 正常三环 (左小图) -->
+  <text x="548" y="106" text-anchor="middle" fill="#4ade80" font-family="'Microsoft YaHei', sans-serif" font-size="12" font-weight="bold">正常状态：3 个环互不重合</text>
+  <circle cx="548" cy="182" r="58" fill="none" stroke="#4ade80" stroke-width="2.5"/>
+  <ellipse cx="548" cy="182" rx="44" ry="52" fill="none" stroke="#f87171" stroke-width="2.5"/>
+  <ellipse cx="548" cy="182" rx="34" ry="20" fill="none" stroke="#60a5fa" stroke-width="2.5"/>
+  <circle cx="548" cy="182" r="7" fill="#fbbf24"/>
+  <text x="548" y="262" text-anchor="middle" fill="#cbd5e1" font-family="'Microsoft YaHei', sans-serif" font-size="11">X、Y、Z 各自独立</text>
+  <text x="548" y="278" text-anchor="middle" fill="#4ade80" font-family="'Microsoft YaHei', sans-serif" font-size="11">拥有完整 3 个自由度 ✅</text>
+
+  <!-- 箭头 -->
+  <line x1="622" y1="182" x2="660" y2="182" stroke="#fbbf24" stroke-width="2.2" marker-end="url(#eu-y)"/>
+  <text x="641" y="170" text-anchor="middle" fill="#fbbf24" font-family="'Microsoft YaHei', sans-serif" font-size="10.5" font-weight="bold">中间轴</text>
+  <text x="641" y="198" text-anchor="middle" fill="#fbbf24" font-family="Consolas, monospace" font-size="11" font-weight="bold">转 90°</text>
+
+  <!-- 锁死状态 (右小图) -->
+  <text x="756" y="106" text-anchor="middle" fill="#f87171" font-family="'Microsoft YaHei', sans-serif" font-size="12" font-weight="bold">锁死状态：内外两环贴在一起！</text>
+  <!-- 外环绿与内环蓝几乎重叠在同一平面！ -->
+  <circle cx="756" cy="182" r="58" fill="none" stroke="#4ade80" stroke-width="3"/>
+  <circle cx="756" cy="182" r="51" fill="none" stroke="#60a5fa" stroke-width="3" stroke-dasharray="6 4"/>
+  <!-- 中间红环竖成一条线 -->
+  <ellipse cx="756" cy="182" rx="8" ry="54" fill="none" stroke="#f87171" stroke-width="2.5"/>
+  <circle cx="756" cy="182" r="7" fill="#ef4444"/>
+  <text x="756" y="262" text-anchor="middle" fill="#fca5a5" font-family="'Microsoft YaHei', sans-serif" font-size="11">绿环与蓝环轴线重合！</text>
+  <text x="756" y="278" text-anchor="middle" fill="#f87171" font-family="'Microsoft YaHei', sans-serif" font-size="11">拧两个旋钮效果完全一样 ❌</text>
+
+  <!-- 总结说明 -->
+  <rect x="460" y="294" width="384" height="42" rx="6" fill="#1c1917" stroke="#7f1d1d" stroke-width="1"/>
+  <text x="472" y="312" fill="#fde047" font-family="'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="bold">一句话懂死锁：不是卡住不能转，而是少了一个旋转方向！</text>
+  <text x="472" y="329" fill="#cbd5e1" font-family="'Microsoft YaHei', sans-serif" font-size="11">这就是飞机翻跟头、镜头球面过渡必须上「四元数」的根本原因。</text>
+</svg>

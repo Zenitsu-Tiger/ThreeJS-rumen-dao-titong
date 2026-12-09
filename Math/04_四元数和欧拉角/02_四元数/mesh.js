@@ -10,7 +10,7 @@ const group = new THREE.Group();
 const R = 100;
 // 绕转高度
 const H = 30;
-loader.load('../工厂.glb', function (gltf) {
+loader.load('./工厂.glb', function (gltf) {
   group.add(gltf.scene);
 });
 
@@ -35,6 +35,17 @@ loader.load('./yak9.glb', function (gltf) {
   const target = new THREE.Vector3(0, H, 0);
   // 姿态角度初始值
   const q0 = plane.quaternion.clone();
+  // 附加固定姿态偏转（常量，提到循环外只创建一次）
+  // 绕局部X轴旋转 -30度（-Math.PI / 6）
+  const rollQuaternion = new THREE.Quaternion().setFromAxisAngle(
+    new THREE.Vector3(1, 0, 0),
+    -Math.PI / 6
+  );
+  // 绕局部Z轴旋转 18度（Math.PI / 10）
+  const roll2Quaternion = new THREE.Quaternion().setFromAxisAngle(
+    new THREE.Vector3(0, 0, 1),
+    Math.PI / 10
+  );
   let angle = 0;
   function loop() {
     requestAnimationFrame(loop);
@@ -46,19 +57,13 @@ loader.load('./yak9.glb', function (gltf) {
     plane.position.z = z;
     /* 沿圆心飞行的方法  */
 
-    // 战斗机指向的方向
+    // 战斗机指向圆心的方向
     const b = target.clone().sub(plane.position).normalize();
     // 生成一个四元数，使得飞机从a旋转到b
     const q = new THREE.Quaternion();
     q.setFromUnitVectors(a, b);
 
-    // 创建向下侧偏45度的四元数
-    const rollQuaternion = new THREE.Quaternion();
-    // 绕飞机自身的前进方向轴（X轴）旋转45度实现侧偏
-    rollQuaternion.setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 6); // 45度
-    const roll2Quaternion = new THREE.Quaternion();
-    roll2Quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 10);
-    // 组合旋转：先朝向target，再向下侧偏45度
+    // 组合旋转：初始姿态 q0 → 朝向圆心 q → 叠加局部侧偏 rollQuaternion & roll2Quaternion
     const newQ = q0
       .clone()
       .multiply(q)

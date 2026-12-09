@@ -30,7 +30,7 @@ loader.load('./bf109.glb', gltf => {
 
   /* 四元数的旋转应用 */
   const quaternion = new THREE.Quaternion();
-  // 绕x轴旋转90度
+  // 绕x轴旋转30度（Math.PI / 6）
   // quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2);
   quaternion.setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 6);
   model.quaternion.copy(quaternion);

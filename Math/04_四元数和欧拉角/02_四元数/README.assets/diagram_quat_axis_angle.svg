@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" width="880" height="340">
+  <defs>
+    <marker id="qa-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171"/>
+    </marker>
+    <marker id="qa-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ade80"/>
+    </marker>
+    <marker id="qa-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#60a5fa"/>
+    </marker>
+    <marker id="qa-y" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="880" height="340" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="22" y="32" fill="#f1f5f9" font-family="'Microsoft YaHei', sans-serif" font-size="15.5" font-weight="bold">四元数入门直觉（01_四元数的旋转特性.js）：把它当成「烤肉签子 + 拧转角度」</text>
+  <line x1="18" y1="45" x2="862" y2="45" stroke="#30363d" stroke-width="1"/>
+
+  <!-- ==================== 左面板：A(30,0,0) 绕 +Z 逆时针转 90° 到 B(0,30,0) ==================== -->
+  <rect x="20" y="58" width="405" height="264" rx="8" fill="#0d1117" stroke="#eab308" stroke-width="1.2"/>
+  <text x="36" y="82" fill="#fbbf24" font-family="'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="bold">① 代码实景：点 A 绕 +Z 轴「逆时针」转 90°</text>
+
+  <!-- 坐标系原点 (150, 245) -->
+  <line x1="90" y1="245" x2="360" y2="245" stroke="#475569" stroke-width="1.5" marker-end="url(#qa-r)"/>
+  <line x1="150" y1="285" x2="150" y2="100" stroke="#475569" stroke-width="1.5" marker-end="url(#qa-g)"/>
+  <text x="352" y="264" fill="#f87171" font-family="Consolas, monospace" font-size="12">+X</text>
+  <text x="130" y="108" fill="#4ade80" font-family="Consolas, monospace" font-size="12">+Y</text>
+
+  <!-- +Z 旋转轴（垂直戳出屏幕 ⊙） -->
+  <circle cx="150" cy="245" r="11" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2"/>
+  <circle cx="150" cy="245" r="3.5" fill="#93c5fd"/>
+  <text x="42" y="232" fill="#60a5fa" font-family="'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="bold">⊙ 旋转轴 +Z</text>
+  <text x="42" y="248" fill="#93c5fd" font-family="Consolas, monospace" font-size="11">(0, 0, 1)</text>
+
+  <!-- 旋转路径 90° 逆时针圆弧 (半径 120px) -->
+  <path d="M 270 245 A 120 120 0 0 0 156 125" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#qa-y)"/>
+  <text x="235" y="165" fill="#fbbf24" font-family="'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="bold">逆时针 +90° (π/2)</text>
+  <text x="235" y="182" fill="#94a3b8" font-family="'Microsoft YaHei', sans-serif" font-size="11">右手拇指朝 +Z，四指弯曲方向</text>
+
+  <!-- 黄色小球 A (30, 0, 0) -->
+  <circle cx="270" cy="245" r="8" fill="#facc15" stroke="#fef08a" stroke-width="2"/>
+  <text x="270" y="272" text-anchor="middle" fill="#fef08a" font-family="Consolas, monospace" font-size="12" font-weight="bold">黄球 A(30, 0, 0)</text>
+
+  <!-- 红色小球 B (0, 30, 0) -->
+  <circle cx="150" cy="125" r="8" fill="#ef4444" stroke="#fca5a5" stroke-width="2"/>
+  <text x="218" y="122" fill="#fca5a5" font-family="Consolas, monospace" font-size="12" font-weight="bold">红球 B(0, 30, 0)</text>
+
+  <text x="36" y="308" fill="#fca5a5" font-family="'Microsoft YaHei', sans-serif" font-size="11.5">⚠️ 原笔记写成「顺时针」是错的，从 +Z 看 XY 平面是从 +X 逆时针转到 +Y！</text>
+
+  <!-- ==================== 右面板：四元数 4 个数字装了什么 ==================== -->
+  <rect x="441" y="58" width="419" height="264" rx="8" fill="#0d1117" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="457" y="82" fill="#38bdf8" font-family="'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="bold">② 四元数内部 (x, y, z, w) 到底存了啥？</text>
+
+  <rect x="457" y="98" width="387" height="58" rx="6" fill="#161b22" stroke="#334155" stroke-width="1"/>
+  <text x="470" y="120" fill="#f8fafc" font-family="Consolas, monospace" font-size="13" font-weight="bold">q.setFromAxisAngle( 旋转轴 axis, 旋转角 θ )</text>
+  <text x="470" y="142" fill="#94a3b8" font-family="'Microsoft YaHei', sans-serif" font-size="11.5">只需给 Three.js 两个信息：① 插哪根签子（单位向量） ② 拧多少弧度</text>
+
+  <!-- 四个分量拆箱 -->
+  <rect x="457" y="168" width="188" height="72" rx="6" fill="#052e16" stroke="#16a34a" stroke-width="1"/>
+  <text x="469" y="189" fill="#86efac" font-family="'Microsoft YaHei', sans-serif" font-size="12" font-weight="bold">w（标量部分）</text>
+  <text x="469" y="210" fill="#f8fafc" font-family="Consolas, monospace" font-size="12.5">w = cos(θ / 2)</text>
+  <text x="469" y="229" fill="#bbf7d0" font-family="Consolas, monospace" font-size="11.5">本例: cos(45°) ≈ 0.7071</text>
+
+  <rect x="656" y="168" width="188" height="72" rx="6" fill="#172554" stroke="#3b82f6" stroke-width="1"/>
+  <text x="668" y="189" fill="#93c5fd" font-family="'Microsoft YaHei', sans-serif" font-size="12" font-weight="bold">(x, y, z)（旋转轴部分）</text>
+  <text x="668" y="210" fill="#f8fafc" font-family="Consolas, monospace" font-size="12.5">= axis × sin(θ / 2)</text>
+  <text x="668" y="229" fill="#bfdbfe" font-family="Consolas, monospace" font-size="11.5">本例: (0, 0, 0.7071)</text>
+
+  <!-- 为什么是半角 θ/2 -->
+  <rect x="457" y="252" width="387" height="56" rx="6" fill="#1c1917" stroke="#854d0e" stroke-width="1"/>
+  <text x="469" y="272" fill="#fde047" font-family="'Microsoft YaHei', sans-serif" font-size="12" font-weight="bold">为什么公式里角度要除以 2（半角 θ/2）？</text>
+  <text x="469" y="292" fill="#e2e8f0" font-family="'Microsoft YaHei', sans-serif" font-size="11.5">旋转公式是三明治夹心 p' = q · p · q⁻¹：左右各拧了一半 θ/2，合起来正好转满 θ！</text>
+</svg>

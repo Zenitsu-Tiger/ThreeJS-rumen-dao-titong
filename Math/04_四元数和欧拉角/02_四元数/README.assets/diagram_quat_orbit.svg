@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 315" width="680" height="315">
+  <defs>
+    <marker id="qb-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#60a5fa"/>
+    </marker>
+    <marker id="qb-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ade80"/>
+    </marker>
+    <marker id="qb-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="680" height="315" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="22" y="32" fill="#fbbf24" font-family="'Microsoft YaHei', sans-serif" font-size="15.5" font-weight="bold">战斗机绕工厂盘旋（mesh.js）：XZ 平面俯视图（高度 y = H = 30，半径 R = 100）</text>
+  <line x1="18" y1="45" x2="662" y2="45" stroke="#30363d" stroke-width="1"/>
+
+  <rect x="20" y="58" width="640" height="240" rx="8" fill="#0d1117" stroke="#eab308" stroke-width="1.2"/>
+
+  <!-- 左侧俯视圆周图：圆心 (210, 176), 半径 82 -->
+  <line x1="88" y1="176" x2="345" y2="176" stroke="#475569" stroke-width="1.2" marker-end="url(#qb-m)"/>
+  <line x1="210" y1="74" x2="210" y2="282" stroke="#475569" stroke-width="1.2" marker-end="url(#qb-m)"/>
+  <text x="336" y="168" fill="#94a3b8" font-family="Consolas, monospace" font-size="11.5">+X (0°)</text>
+  <text x="218" y="284" fill="#94a3b8" font-family="Consolas, monospace" font-size="11.5">+Z (90°)</text>
+  <text x="48" y="170" fill="#94a3b8" font-family="Consolas, monospace" font-size="11">-X (180°)</text>
+  <text x="218" y="84" fill="#94a3b8" font-family="Consolas, monospace" font-size="11">-Z (270°)</text>
+
+  <!-- 轨道圆 -->
+  <circle cx="210" cy="176" r="82" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
+  <circle cx="210" cy="176" r="6" fill="#fbbf24"/>
+  <text x="150" y="166" fill="#fef08a" font-family="'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="bold">工厂 target</text>
+
+  <!-- 飞机位置 angle = 35°: (210 + 67.2, 176 + 47.0) = (277.2, 223.0) -->
+  <!-- 法 1：指向圆心 -->
+  <line x1="277.2" y1="223" x2="224" y2="186" stroke="#60a5fa" stroke-width="2.8" marker-end="url(#qb-b)"/>
+  <!-- 法 2：沿切线飞 (-sin35, +cos35)*56 = (-32, +46) -> (245.2, 269) -->
+  <line x1="277.2" y1="223" x2="245.2" y2="269" stroke="#4ade80" stroke-width="2.8" marker-end="url(#qb-g)"/>
+
+  <circle cx="277.2" cy="223" r="6.5" fill="#ef4444" stroke="#fca5a5" stroke-width="1.5"/>
+  <text x="289" y="220" fill="#fca5a5" font-family="'Microsoft YaHei', sans-serif" font-size="12" font-weight="bold">飞机当前位置</text>
+  <text x="289" y="236" fill="#94a3b8" font-family="Consolas, monospace" font-size="11">(R·cosθ, H, R·sinθ)</text>
+
+  <!-- 右侧两种飞法对比卡 -->
+  <rect x="405" y="76" width="238" height="96" rx="6" fill="#172554" stroke="#3b82f6" stroke-width="1"/>
+  <text x="418" y="98" fill="#93c5fd" font-family="'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="bold">🔵 做法 1（当前启用）：机头指圆心</text>
+  <text x="418" y="120" fill="#f8fafc" font-family="Consolas, monospace" font-size="11">b = target - plane.position</text>
+  <text x="418" y="140" fill="#bfdbfe" font-family="'Microsoft YaHei', sans-serif" font-size="11">像「侧身围着工厂转」始终盯着中心</text>
+  <text x="418" y="158" fill="#94a3b8" font-family="'Microsoft YaHei', sans-serif" font-size="10.5">（额外叠加 roll 后会呈现倾斜压弯效果）</text>
+
+  <rect x="405" y="184" width="238" height="96" rx="6" fill="#052e16" stroke="#16a34a" stroke-width="1"/>
+  <text x="418" y="206" fill="#86efac" font-family="'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="bold">🟢 做法 2（注释备用）：沿切线方向飞</text>
+  <text x="418" y="228" fill="#f8fafc" font-family="Consolas, monospace" font-size="11">b = 下一刻(angle+0.001) - 当前</text>
+  <text x="418" y="248" fill="#bbf7d0" font-family="'Microsoft YaHei', sans-serif" font-size="11">机头永远对准前进方向，最像真实盘旋！</text>
+  <text x="418" y="266" fill="#94a3b8" font-family="'Microsoft YaHei', sans-serif" font-size="10.5">（巧妙用微小增量算切线，免背求导！）</text>
+</svg>

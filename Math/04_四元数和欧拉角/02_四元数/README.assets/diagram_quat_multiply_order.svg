@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 320" width="880" height="320">
+  <defs>
+    <marker id="qm-y" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="qm-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ade80"/>
+    </marker>
+    <marker id="qm-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#60a5fa"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="880" height="320" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="22" y="32" fill="#f1f5f9" font-family="'Microsoft YaHei', sans-serif" font-size="15.5" font-weight="bold">四元数组合旋转核心规律（03_乘积计算 &amp; mesh.js）：multiply（右乘）vs premultiply（左乘）</text>
+  <line x1="18" y1="45" x2="862" y2="45" stroke="#30363d" stroke-width="1"/>
+
+  <!-- ==================== 左面板：两种完全等价的读法 ==================== -->
+  <rect x="20" y="58" width="420" height="244" rx="8" fill="#0d1117" stroke="#4ade80" stroke-width="1.2"/>
+  <text x="36" y="82" fill="#4ade80" font-family="'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="bold">① 看懂 model.quaternion.multiply(q1).multiply(q2)</text>
+
+  <rect x="36" y="96" width="388" height="36" rx="6" fill="#161b22" stroke="#334155"/>
+  <text x="230" y="119" text-anchor="middle" fill="#fbbf24" font-family="Consolas, monospace" font-size="14" font-weight="bold">最终总四元数 Q = q1 × q2</text>
+
+  <!-- 读法 A：局部坐标，从左往右 -->
+  <rect x="36" y="144" width="388" height="66" rx="6" fill="#052e16" stroke="#16a34a" stroke-width="1"/>
+  <text x="48" y="164" fill="#86efac" font-family="'Microsoft YaHei', sans-serif" font-size="12" font-weight="bold">读法 A（按物体自身局部轴看 → 从左往右依次做）：</text>
+  <text x="48" y="184" fill="#f8fafc" font-family="'Microsoft YaHei', sans-serif" font-size="11.5">1. 先绕自身 Z 轴转 30°（q1，机身和局部 X 轴一起转歪）</text>
+  <text x="48" y="201" fill="#bbf7d0" font-family="'Microsoft YaHei', sans-serif" font-size="11.5">2. 再绕「已经转歪的新局部 X 轴」转 30°（q2）</text>
+
+  <!-- 读法 B：世界固定轴，从右往左 -->
+  <rect x="36" y="220" width="388" height="66" rx="6" fill="#172554" stroke="#3b82f6" stroke-width="1"/>
+  <text x="48" y="240" fill="#93c5fd" font-family="'Microsoft YaHei', sans-serif" font-size="12" font-weight="bold">读法 B（按世界固定轴看 → 从右往左依次做）：</text>
+  <text x="48" y="260" fill="#f8fafc" font-family="'Microsoft YaHei', sans-serif" font-size="11.5">1. 先绕世界固定 X 轴转 30°（q2）</text>
+  <text x="48" y="277" fill="#bfdbfe" font-family="'Microsoft YaHei', sans-serif" font-size="11.5">2. 再绕世界固定 Z 轴转 30°（q1）——数学上与读法 A 100% 等价！</text>
+
+  <!-- ==================== 右面板：实战怎么选 multiply vs premultiply ==================== -->
+  <rect x="456" y="58" width="404" height="244" rx="8" fill="#0d1117" stroke="#eab308" stroke-width="1.2"/>
+  <text x="472" y="82" fill="#fbbf24" font-family="'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="bold">② 实战速查：给当前姿态叠加一个新旋转 qNew</text>
+
+  <!-- 右乘 multiply -->
+  <rect x="472" y="98" width="372" height="86" rx="6" fill="#161b22" stroke="#4ade80" stroke-width="1.2"/>
+  <text x="486" y="120" fill="#4ade80" font-family="Consolas, monospace" font-size="13" font-weight="bold">currQ.multiply(qNew)      // 右乘：currQ × qNew</text>
+  <text x="486" y="142" fill="#f8fafc" font-family="'Microsoft YaHei', sans-serif" font-size="12">含义：绕「飞机自己的局部轴」接着转！</text>
+  <text x="486" y="162" fill="#94a3b8" font-family="'Microsoft YaHei', sans-serif" font-size="11.5">场景：飞机压机翼侧倾（滚转）、拉杆抬头（俯仰）</text>
+  <text x="486" y="177" fill="#86efac" font-family="'Microsoft YaHei', sans-serif" font-size="11">→ 这正是 mesh.js 里 q0.multiply(q).multiply(roll) 用的写法！</text>
+
+  <!-- 左乘 premultiply -->
+  <rect x="472" y="198" width="372" height="86" rx="6" fill="#161b22" stroke="#60a5fa" stroke-width="1.2"/>
+  <text x="486" y="220" fill="#60a5fa" font-family="Consolas, monospace" font-size="13" font-weight="bold">currQ.premultiply(qNew)   // 左乘：qNew × currQ</text>
+  <text x="486" y="242" fill="#f8fafc" font-family="'Microsoft YaHei', sans-serif" font-size="12">含义：绕「世界固定的坐标轴」整体转！</text>
+  <text x="486" y="262" fill="#94a3b8" font-family="'Microsoft YaHei', sans-serif" font-size="11.5">场景：像转盘一样把模型绕世界竖直 Y 轴整体调头</text>
+  <text x="486" y="277" fill="#93c5fd" font-family="'Microsoft YaHei', sans-serif" font-size="11">→ 永远不受模型自己歪了多少度的干扰</text>
+</svg>

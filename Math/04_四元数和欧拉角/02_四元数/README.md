@@ -1,653 +1,340 @@
-# 四元数（Quaternion）详解
+# 04-2 · 四元数（`THREE.Quaternion`）
 
-## 什么是四元数？
+上一节我们看到欧拉角虽然直观，但有「旋转顺序绕晕」和「万向节锁」两大死穴。**四元数（Quaternion）**就是 3D 引擎真正用来干重活的旋转武器——**不用被“四维超复数”的名字吓到，在 Three.js 实战里你根本不需要手算四元数乘法，只要把它当成「一根穿心烤肉签子（旋转轴）+ 拧多少度（旋转角）」就彻底通了！**
 
-四元数是一种数学概念，用于在3D空间中表示旋转。它由四个分量组成：一个实数部分（标量部分）和三个虚数部分（向量部分）。
+本节基于 Three.js `0.174.0`，包含完整入口文件 `index.html`、`index.js`，5 个可切换的模型模块（`01_四元数的旋转特性.js` 至 `04_四元数计算旋转方位.js`、`mesh.js`），配套模型 `bf109.glb`、`yak9.glb`、`工厂.glb`，以及独立演示页 `演示讲解四元数动画.html`。在 `index.js` 第 3 行修改 `import model from '...'` 即可切换模块观察。
 
-**四元数的表示形式：**
+> **验证范围说明**：已完成 `index.js` 与全部 5 个模型模块的审查修复（含修复 `mesh.js` 中 `'../工厂.glb'` 404 路径错误、`02`/`03`/`mesh.js` 多处角度注释笔误、清理弃用 `TWEEN.update()` 等），全部 JS 文件均通过 `node --check` 语法检查，核心旋转坐标、乘积结果、最短路径转轴与圆周坐标已通过 Node.js 实算核验；3D 动画画面请用本地静态服务器打开 `index.html` 实机观察。
+
+## 路线图
+
+1. **四元数直觉与旋转一个点（`01`）**：把四元数理解成「一根旋转轴 + 旋转角」，学会 `setFromAxisAngle()` 与 `applyQuaternion()`，并更正原笔记「顺时针/逆时针」笔误。
+2. **给 3D 模型应用四元数（`02`）**：用 `model.quaternion.copy(q)` 旋转战斗机，理清 `model.quaternion` 与 `model.rotation` 的同步关系。
+3. **四元数乘法与先后顺序（`03`）**：吃透「不满足交换律」、彻底分清 `multiply`（右乘 = 绕自身局部轴叠加）与 `premultiply`（左乘 = 绕世界固定轴叠加）。
+4. **一行代码把向量 `a` 转到 `b`（`04`）**：用 `setFromUnitVectors(a, b)` 自动串联第 3 章的**叉乘（求转轴）+ 点乘（求夹角）**，走最短大圆弧对齐目标方向。
+5. **综合实战：战斗机绕工厂盘旋（`mesh.js`）**：把极坐标圆周运动、`setFromUnitVectors` 实时追踪目标、附加倾斜姿态（更正原笔记坐标系矛盾）与切线飞行全部串成完整动画！
+
+---
+
+## 1. 四元数直觉与旋转一个点（`01_四元数的旋转特性.js`）
+
+**一句话结论**　四元数内部存着 `(x, y, z, w)` 四个数，但你只要把它理解成「**往物体里插一根单位方向烤肉签子**（`axis`），**再按右手定则拧转角度**」（弧度 $\theta$），其余数学交给 `setFromAxisAngle()` 全自动搞定。
+
+### ① 为什么这么算：烤肉签子直觉与「半角 $\theta/2$」
+
+> ⚠️ **原笔记勘误**：原 `02_四元数/README.md` 第 186 行说“点 `A(30, 0, 0)` 绕 Z 轴**顺时针**旋转 90° 到 `B(0, 30, 0)`”是写反了！在 Three.js 右手系中，正对着 `+Z` 轴看 XY 平面，伸出右手大拇指指向 `+Z`，四指从 `+X` 弯向 `+Y` 是**逆时针**旋转 $90^\circ$！
+
+![四元数烤肉签子直觉与半角原理图](./README.assets/diagram_quat_axis_angle.svg)
+
+四元数写成数学形式是 $q = w + xi + yj + zk$，当已知**单位旋转轴** $\hat{u} = (u_x, u_y, u_z)$ 和**旋转角** $\theta$ 时，四个分量的计算公式为：
+
+$$
+w = \cos\left(\frac{\theta}{2}\right)
+$$
+
+$$
+(x,\ y,\ z) = (u_x,\ u_y,\ u_z) \cdot \sin\left(\frac{\theta}{2}\right)
+$$
+
+#### 为什么角度偏偏要除以 2（半角 $\theta / 2$）？（大白话直觉，了解即可）
+用四元数旋转一个点 $p$ 的底层公式是个「夹心三明治」：
+
+$$
+p' = q \cdot p \cdot q^{-1}
+$$
+
+左边乘一次 $q$ 拧了**半圈**（$\theta / 2$），右边乘一次共轭 $q^{-1}$（把旋转轴取反的“反向四元数”，顺便抵消多余变形）又顺着拧了**半圈**（$\theta / 2$），合起来正好不多不少转满一整份 $\theta$！
+
+### ② 代入 `01_四元数的旋转特性.js` 一步一步算一遍
+
+点 `A = (30, 0, 0)`，绕 `+Z` 轴 `(0, 0, 1)` 逆时针旋转 $\theta = 90^\circ$（$\pi / 2$）：
+
+```text
+1. 半角 θ / 2 = 45°（π / 4）：
+   cos(45°) = √2 / 2 ≈ 0.7071
+   sin(45°) = √2 / 2 ≈ 0.7071
+
+2. 四元数四个分量：
+   w = 0.7071
+   x = 0 × 0.7071 = 0
+   y = 0 × 0.7071 = 0
+   z = 1 × 0.7071 = 0.7071
+   → q = (0, 0, 0.7071, 0.7071)
+
+3. 把点 A(30, 0, 0) 绕 +Z 逆时针转 90°：
+   B = (0, 30, 0)（黄色小球在 +X 轴 30 处，红色小球落到 +Y 轴 30 处！）
 ```
-q = w + xi + yj + zk
-```
-```
-w = cos(θ/2)
-x = ax * sin(θ/2)
-y = ay * sin(θ/2)  
-z = az * sin(θ/2)
-```
 
-在我们的例子中：
+### ③ 最小可运行代码
 
-```typescript
-import * as THREE from 'three';
-// A表示3D空间一个点的位置坐标
+**关键参数先看清**
+
+- `quaternion.setFromAxisAngle(axis, angle)`：参数 1 `axis` **必须是单位向量**（如 `(0, 0, 1)`；若写 `(0, 0, 10)` 必须先 `.normalize()`，否则结果错误）；参数 2 `angle` 是**弧度制**。
+- `A.clone().applyQuaternion(quaternion)`：`applyQuaternion` 会**原地修改**调用者 `A`，所以必须先 `.clone()` 才能保住黄球坐标 `A` 不变！
+
+```js
+// 来自 01_四元数的旋转特性.js（模型模块）
 const A = new THREE.Vector3(30, 0, 0);
 
-const group = new THREE.Group();
-// 黄色小球可视化坐标点A
-const Amesh = createSphereMesh(0xffff00, 2);
-Amesh.position.copy(A);
-group.add(Amesh);
-// 创建小球mesh
-function createSphereMesh(color, R) {
-  const geometry = new THREE.SphereGeometry(R);
-  const material = new THREE.MeshLambertMaterial({
-    color: color,
-  });
-  const mesh = new THREE.Mesh(geometry, material);
-  return mesh;
-}
-// 创建一个四元素对象，表示姿态角度
 const quaternion = new THREE.Quaternion();
-// 旋转度数:Math.PI/2
+// 绕 +Z 轴逆时针旋转 90°（Math.PI / 2）
 quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2);
-// a点坐标绕z轴旋转90度
+
+// 先 clone 再应用四元数，避免原地改脏原坐标 A
 const B = A.clone().applyQuaternion(quaternion);
-console.log('B', B); //查看旋转后坐标
-
-//红色小球可视化坐标点B
-const Bmesh = createSphereMesh(0xff0000, 2);
-Bmesh.position.copy(B);
-group.add(Bmesh);
-export default group;
+console.log('B', B); // Vector3 { x: 0, y: 30, z: 0 }（浮点近似）
 ```
 
-- 旋转轴：`(0, 0, 1)` (z轴)
-- 旋转角度：`π/2` (90度)
+### ④ 最容易踩的坑：旋转轴忘了归一化 / 忘了 `.clone()`
 
-所以四元数为：
-```
-w = cos(π/4) = √2/2
-x = 0 * sin(π/4) = 0
-y = 0 * sin(π/4) = 0
-z = 1 * sin(π/4) = √2/2
-```
+```js
+// ✅ 正例：旋转轴先归一化，再传入 setFromAxisAngle
+const axis = new THREE.Vector3(1, 1, 0).normalize();
+quaternion.setFromAxisAngle(axis, Math.PI / 2);
 
-### 四元数旋转公式
-
-对于点 `p` 和四元数 `q`，旋转后的点 `p'` 计算公式为：
-```
-p' = q * p * q⁻¹
+// ❌ 反例：把长度不为 1 的向量直接当旋转轴传进去
+quaternion.setFromAxisAngle(new THREE.Vector3(1, 1, 0), Math.PI / 2);
+// 后果：四元数长度不再是 1，旋转出来的点 B 会被错误放大变形！
 ```
 
-其中 `q⁻¹` 是四元数的共轭。
+---
 
-## 可视化效果
+## 2. 给 3D 模型应用四元数（`02_四元数的模型使用.js`）
 
-在您的代码中：
-- **黄色小球**：表示原始点A的位置 `(30, 0, 0)`
-- **红色小球**：表示旋转后点B的位置 `(0, 30, 0)`
+**一句话结论**　点坐标旋转用 `vector.applyQuaternion(q)`，而整个 3D 网格/模型直接把四元数复制给 `model.quaternion` 即可。
 
-这个可视化清楚地展示了四元数旋转的效果。
-
-## Three.js中的四元数常用方法
-
-### 1. 创建四元数
-```javascript
-const q = new THREE.Quaternion();
-```
-
-### 2. 从轴角设置
-```javascript
-q.setFromAxisAngle(axis, angle);
-```
-
-### 3. 从欧拉角设置
-```javascript
-const euler = new THREE.Euler(x, y, z, 'XYZ');
-q.setFromEuler(euler);
-```
-
-### 4. 应用旋转
-```javascript
-vector.applyQuaternion(quaternion);
-```
-
-### 5. 四元数乘法（组合旋转）
-```javascript
-q1.multiply(q2);
-```
-
-### 6. 插值
-```javascript
-q1.slerp(q2, t); // 球面线性插值
-```
-
-## 实践建议
-
-1. **理解轴角概念**：掌握旋转轴和旋转角度的概念
-2. **可视化验证**：像您的代码一样，用可视化方法验证旋转结果
-3. **避免欧拉角陷阱**：在复杂旋转场景中优先使用四元数
-4. **学会调试**：使用 `console.log` 输出四元数分量，理解数值含义
-
-## 总结
-
-四元数是3D图形学中处理旋转的强大工具。虽然初学时可能感觉抽象，但通过实际代码练习和可视化验证，能够很好地掌握其应用。您的代码示例很好地展示了四元数的基本用法：创建四元数、设置旋转、应用到点坐标，这是学习四元数的经典案例。
-1. **基础概念**：什么是四元数及其数学表示
-2. **优势分析**：相比欧拉角的优点
-3. **代码分析**：逐行解释您代码中的四元数使用
-4. **数学原理**：轴角到四元数的转换公式
-5. **可视化说明**：解释黄色和红色小球的含义
-6. **实用方法**：Three.js中四元数的常用API
-7. **实践建议**：学习和使用四元数的建议
-
-这样的讲解既有理论基础，又紧密结合您的实际代码，应该能帮助您更好地理解四元数的概念和应用。
-
-其中：
-- `w` 是实数部分（标量）
-- `x, y, z` 是虚数部分（向量）
-- `i, j, k` 是四元数的基本单位
-
-## 为什么使用四元数？
-
-### 相比欧拉角的优势：
-1. **避免万向节锁（Gimbal Lock）**：欧拉角在某些情况下会失去一个自由度
-2. **插值平滑**：四元数可以实现平滑的旋转插值
-3. **计算效率**：旋转组合运算更高效
-4. **数值稳定性**：避免三角函数计算误差累积
-
-## 代码实例分析
-
-让我们分析您提供的代码，看看四元数是如何工作的：
-
-### 1. 创建初始点
-```javascript
-// A表示3D空间一个点的位置坐标
-const A = new THREE.Vector3(30, 0, 0);
-```
-这里创建了一个位于x轴正方向距离原点30个单位的点A。
-
-### 2. 创建四元数并设置旋转
-```javascript
-// 创建一个四元素对象，表示姿态角度
+```js
+// 来自 02_四元数的模型使用.js（模型模块，已修正注释 90度 → 30度）
 const quaternion = new THREE.Quaternion();
-// 旋转度数:Math.PI/2
-quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2);
+// 绕 X 轴旋转 30°（Math.PI / 6）
+quaternion.setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 6);
+model.quaternion.copy(quaternion);
 ```
 
-这里的关键是 `setFromAxisAngle` 方法：
-- **旋转轴**：`new THREE.Vector3(0, 0, 1)` 表示绕z轴旋转
-- **旋转角度**：`Math.PI / 2` 表示旋转90度（π/2弧度）
+- `model.quaternion` 是 Three.js 每个 `Object3D` 自带的姿态属性，和 `model.rotation`（欧拉角）底层联动。
+- **注意区别**：`model.quaternion.copy(q)` 是**直接覆盖**成新姿态；想在当前姿态上**叠加**一个旋转，要用下一节的 `multiply()`！
 
-### 3. 应用四元数旋转
-```javascript
-// a点坐标绕z轴旋转90度
-const B = A.clone().applyQuaternion(quaternion);
-```
+---
 
-这行代码将点A绕z轴旋转90度，得到新的点B。
+## 3. 四元数乘法与先后顺序（`03_四元数的乘积计算.js`）
 
-### 4. 旋转结果分析
+**一句话结论**　把多次旋转合并成一次，就用四元数乘法 `multiply()`；它和叉乘一样**不满足交换律**，而且 `multiply()`（右乘）和 `premultiply()`（左乘）分别对应**局部轴叠加**与**世界轴叠加**！
 
-**原始点A：** `(30, 0, 0)`
-**旋转后点B：** `(0, 30, 0)`
+### ① 为什么顺序一换，飞机姿势就不一样？
 
-这个结果验证了我们的旋转：
-- 点A在x轴正方向
-- 绕z轴顺时针旋转90度后
-- 点B移动到y轴正方向
+在 `03_四元数的乘积计算.js` 中，定义了两个 $30^\circ$（`Math.PI / 6`，原代码注释误写成了 60°，已修正）的旋转：
 
+- `q1`：绕 Z 轴转 $30^\circ$
+- `q2`：绕 X 轴转 $30^\circ$
 
+下面先看坐标轴对比图，再看战斗机实拍（两种顺序各两张视角），一眼就能看出顺序颠倒后的明显区别：
 
-# 四元数乘法顺序
+![四元数乘法顺序坐标轴对比](./README.assets/image-20250808164619101.png)
 
-四元数乘法的顺序确实会产生不同的效果，这是因为四元数乘法**不满足交换律**。
+- `model.quaternion.multiply(q2).multiply(q1)`（对应结果 `q2 * q1`，按世界轴先 Z 后 X / 按局部轴先 X 后 Z）：
 
-![image-20250808164619101](./README.assets/image-20250808164619101.png)
-
-先绕Z轴旋转，后绕z轴旋转：
 <img src="./README.assets/image-20250808164638718.png" alt="image-20250808164638718" style="zoom: 67%;" />
 
 <img src="./README.assets/image-20250808164755467.png" alt="image-20250808164755467" style="zoom:67%;" />
 
-先绕x轴旋转，后绕z轴旋转:
+- `model.quaternion.multiply(q1).multiply(q2)`（对应结果 `q1 * q2`，按世界轴先 X 后 Z / 按局部轴先 Z 后 X）：
 
 <img src="./README.assets/image-20250808164709359.png" alt="image-20250808164709359" style="zoom:67%;" />
 
 <img src="./README.assets/image-20250808164819946.png" alt="image-20250808164819946" style="zoom:67%;" />
 
-# 向量旋转详解
+### ② 彻底分清 `multiply`（右乘）与 `premultiply`（左乘）
 
-## 当前代码分析
+新手最容易被「到底从左往右生效，还是从右往左生效」绕晕。对照下面这张图，记住**「读法 A 与读法 B 是同一件事的两面」**就再也不晕：
 
-让我们分析您的 `mesh.js` 代码，深入理解向量旋转的实现：
+![四元数乘法顺序与右乘左乘速查图](./README.assets/diagram_quat_multiply_order.svg)
 
-```javascript
-// 可视化飞机方向
-const a = new THREE.Vector3(0, 0, -1);  // 原始方向向量
-// 飞机旋转后的飞行方向
-const b = new THREE.Vector3(-1, -1, -1).normalize();  // 目标方向向量
+```js
+// 来自 03_四元数的乘积计算.js（模型模块，已修正注释 60度 → 30度）
+const q1 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 6); // Z 轴 30°
+const q2 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 6); // X 轴 30°
+
+// 链式右乘得到 Q = q1 * q2：
+// 局部视角 = 先绕自身 Z 转 30°，再绕转歪后的新自身 X 转 30°
+// 世界视角 = 先绕世界 X 转 30°，再绕世界 Z 转 30°（两种视角数学完全等价！）
+model.quaternion.multiply(q1).multiply(q2);
+```
+
+### ③ 最容易踩的坑：`multiply()` 会原地改写调用者！
+
+```js
+// ✅ 正例：保留初始姿态 q0 不变，每帧从 q0.clone() 出发重新组合
+const newQ = q0.clone().multiply(q);
+
+// ❌ 反例：在渲染循环里直接写 q0.multiply(q)
+const newQ = q0.multiply(q);
+// 后果：q0 自己每帧都在被改写累乘，飞机越转越疯！
+```
+
+---
+
+## 4. 一行代码把向量 `a` 转到 `b`：`setFromUnitVectors`（`04_四元数计算旋转方位.js`）
+
+**一句话结论**　不用自己算旋转轴、也不用算角度——只要把「**模型当前朝向单位向量** `a`」和「**想要转向的目标单位向量** `b`」丢给 `q.setFromUnitVectors(a, b)`，Three.js 底层直接调用上一章学的**叉乘 + 点乘**算出最短路径四元数！
+
+### ① 底层原理：第 3 章的点乘和叉乘在这里合体了！
+
+看着下面这张图，你会瞬间觉得上一章熬的功夫全值了：
+
+1. **旋转轴（哪根烤肉签子？）**：用**叉乘** $\vec{a} \times \vec{b}$ 算出同时垂直于 `a` 和 `b` 的旋转轴并归一化。
+2. **旋转角度（拧几度？）**：用**点乘** $\theta = \arccos(\hat{a} \cdot \hat{b})$ 算出两方向的最短夹角。
+3. **打包成四元数**：代入 $w = \cos(\theta/2)$、$(x, y, z) = \text{axis} \cdot \sin(\theta/2)$。
+
+![setFromUnitVectors 串联第3章点乘叉乘原理图](./README.assets/diagram_quat_unit_vectors.svg)
+
+以 `04_四元数计算旋转方位.js` 真实数值核验：
+
+```text
+原始方向 a = (0, 0, -1)
+目标方向 b = (-1, -1, -1).normalize() ≈ (-0.5774, -0.5774, -0.5774)
+
+1. 点乘算夹角：a · b = (-1) × (-0.5774) = +0.5774 → θ = arccos(0.5774) ≈ 54.74°
+2. 叉乘算转轴：a × b 归一化后 ≈ (-0.7071, +0.7071, 0)
+3. setFromUnitVectors(a, b) 一步自动生成四元数并让机头从红箭头转向绿箭头！
+```
+
+### ② 最小可运行代码
+
+```js
+// 来自 04_四元数计算旋转方位.js（模型模块）
+const a = new THREE.Vector3(0, 0, -1);                // 原始方向（单位向量）
+const b = new THREE.Vector3(-1, -1, -1).normalize();  // 目标方向（必须先归一化！）
+
+group.add(new THREE.ArrowHelper(a, model.position, 50, 0xff0000)); // 红：原朝向
+group.add(new THREE.ArrowHelper(b, model.position, 50, 0x00ff00)); // 绿：目标朝向
 
 const quaternion = new THREE.Quaternion();
-// 生成一个四元数，从a旋转到b
 quaternion.setFromUnitVectors(a, b);
-// 从a旋转到b的过程=>quaternion
 model.quaternion.copy(quaternion);
 ```
 
-## 核心概念：setFromUnitVectors
+### ③ 高频实战延伸与避坑
 
-`quaternion.setFromUnitVectors(a, b)` 是 Three.js 中一个非常实用的方法，它能：
+- **必踩坑**：`setFromUnitVectors(a, b)` 名字里就写着 **UnitVectors（单位向量）**，传进去之前 `a` 和 `b` **必须都已经归一化**，否则四元数计算会出错！
+- **平滑过渡补一招（了解即可）**：`model.quaternion.copy(q)` 是一瞬间“咔嚓”拧过去的；如果想让飞机丝滑地慢慢转过去，每帧调用**球面线性插值**：`model.quaternion.slerp(targetQ, 0.05)`（自动走球面最短弧线，绝不抽风）。
+- **其他常见套路**：让物体顶面法线 `(0, 1, 0)` 贴合斜坡表面法线 `surfaceNormal` → `q.setFromUnitVectors(objectUp, surfaceNormal)`。
 
-1. **计算最短旋转路径**：从向量 `a` 旋转到向量 `b` 的最短旋转
-2. **自动生成四元数**：无需手动计算旋转轴和角度
-3. **处理特殊情况**：自动处理向量平行、反向等边界情况
+---
 
-## 向量含义解析
+## 5. 综合实战：战斗机绕工厂盘旋飞行（`02_四元数/mesh.js`）
 
-### 原始向量 a：`(0, 0, -1)`
-- 指向 Z 轴负方向
-- 在飞机模型中通常表示"机头向前"
-- 单位向量，长度为 1
+**一句话结论**　用极坐标 `(R·cos(angle), H, R·sin(angle))` 让飞机沿圆形轨道移动，每帧重算目标方向 `b`，再用 `q0.clone().multiply(q)` 实时更新飞机姿态。
 
-### 目标向量 b：`(-1, -1, -1).normalize()`
-- 原始值：`(-1, -1, -1)`
-- 归一化后：`(-0.577, -0.577, -0.577)`
-- 指向左下后方，与三个轴负方向成等角
+> ⚠️ **原代码与原笔记两处勘误**：
+> 1. 原 `02_四元数/mesh.js` 第 13 行写了 `loader.load('../工厂.glb')` 导致 404，现已修正为 `'./工厂.glb'`；同时修正了 `-Math.PI / 6` 写着「45 度」的注释错误（实为 **-30°**，并将常量四元数提到 `loop()` 外面避免每帧重复新建）。
+> 2. 原 `02_四元数/README.md` 第 508 行误把 `.multiply(rollQuaternion)` 说成「世界坐标系旋转」，与第 528 行自相矛盾——前面第 3 节已讲清：**右乘 `.multiply()` 叠加上去的本来就是物体自身的局部旋转**！
 
-## 旋转过程可视化
+### ① 极坐标圆周轨道与两种飞法对照
 
-```tex
-初始状态（向量a）：
-Y
-|
-|
-+---- X
-/
-/
-Z ← a (0,0,-1)
-旋转后状态（向量b）：
-Y
-|
-b ↙ |
-/ +---- X
-/ /
-/ /
-/ Z
-(-0.577, -0.577, -0.577)
+![战斗机绕工厂盘旋飞行俯视图](./README.assets/diagram_quat_orbit.svg)
+
+飞机固定在高度 `y = H = 30` 的水平 XZ 面上绕原点以半径 `R = 100` 转圈：
+
+$$
+x = R \cdot \cos(\text{angle}), \qquad z = R \cdot \sin(\text{angle})
+$$
+
+- `angle = 0` → `(100, 30, 0)`（`+X` 方向）
+- `angle = π / 2` → `(0, 30, 100)`（`+Z` 方向）
+- `angle = π` → `(-100, 30, 0)`（`-X` 方向）
+- `angle = 3π / 2` → `(0, 30, -100)`（`-Z` 方向）
+
+### ② 两种机头朝向写法对比
+
+```js
+// 来自 02_四元数/mesh.js（模型模块核心循环）
+const a = new THREE.Vector3(-1, 0, 0);        // 飞机加载进来默认机头方向
+const target = new THREE.Vector3(0, H, 0);    // 绕转圆心（工厂中心正上方）
+const q0 = plane.quaternion.clone();          // 记录初始姿态（每帧复用，绝不原地改写！）
+
+const rollQuaternion = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 6); // 局部 X -30°
+const roll2Quaternion = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 10); // 局部 Z +18°
+
+function loop() {
+  requestAnimationFrame(loop);
+  angle += 0.01;
+  plane.position.x = R * Math.cos(angle);
+  plane.position.z = R * Math.sin(angle);
+
+  // 【做法 1（当前启用）】：机头指向圆心 target
+  const b = target.clone().sub(plane.position).normalize();
+  const q = new THREE.Quaternion().setFromUnitVectors(a, b);
+
+  // 如果想让机头严丝合缝正对圆心，直接写 q0.clone().multiply(q) 即可；
+  // 下面额外右乘了 rollQuaternion 和 roll2Quaternion，所以飞机呈现侧倾压弯的姿态！
+  const newQ = q0.clone().multiply(q).multiply(rollQuaternion).multiply(roll2Quaternion);
+  plane.quaternion.copy(newQ);
+
+  // 【做法 2（更像真实盘旋，原文件已注释备用）】：机头沿切线方向飞
+  // 巧妙之处：把下一瞬间（angle + 0.001）的位置算出来，「下一刻位置 - 当前位置」就是此刻前进的切线方向，不用背求导！
+  // const x2 = R * Math.cos(angle + 0.001);
+  // const z2 = R * Math.sin(angle + 0.001);
+  // const bTangent = new THREE.Vector3(x2 - plane.position.x, 0, z2 - plane.position.z).normalize();
+  // const qTangent = new THREE.Quaternion().setFromUnitVectors(a, bTangent);
+  // plane.quaternion.copy(q0.clone().multiply(qTangent));
+}
 ```
 
-## 数学原理
+### ③ 为什么飞机机头没有严格对准工厂中心？
 
-### 向量旋转的数学表示
+两个直接原因：
+1. 代码在 `q0.clone().multiply(q)` 后面**额外右乘了 `rollQuaternion`（局部 X 轴 `-30°`）和 `roll2Quaternion`（局部 Z 轴 `+18°`）**，这会把机头偏离原本对准圆心的方向；去掉后面两个 `.multiply(...)` 机头就会严丝合缝指着圆心。
+2. 顺便注意第 21 行 `plane.rotation.y = Math.PI / 4` 被存进了 `q0`，而 `q` 是用默认方向 `a = (-1, 0, 0)` 算出来的，所以 `q0` 本身也会给最终朝向带上一个固定的 `45°` 初始偏角！想彻底校准，把初始偏角清零或让 `a` 与 `q0` 后的真实机头方向对齐即可。
 
-对于两个单位向量 `a` 和 `b`，旋转四元数可以通过以下方式计算：
+---
 
-1. **旋转轴**：`axis = a × b`（叉积）
-2. **旋转角度**：`angle = arccos(a · b)`（点积的反余弦）
-3. **四元数**：`q = [cos(angle/2), axis * sin(angle/2)]`
+## 本节速记总表
 
-但 `setFromUnitVectors` 已经为我们封装了这些计算。
+| 高频 API | 干什么用 | 最容易踩的坑 |
+| --- | --- | --- |
+| `q.setFromAxisAngle(axis, rad)` | 按「旋转轴 + 弧度」构造四元数 | `axis` **必须是单位向量**；`rad` 是弧度不是角度 |
+| `vec.clone().applyQuaternion(q)` | 用四元数旋转一个点/向量 | 会**原地修改** `vec`，务必先 `.clone()` |
+| `model.quaternion.copy(q)` | 直接设置 3D 模型的朝向姿态 | 会**整体覆盖**原姿态，不是叠加 |
+| `q1.clone().multiply(q2)` | 右乘组合旋转（绕**局部轴**顺着叠加） | **不满足交换律**；且会原地改写 `q1`，循环里必加 `.clone()` |
+| `q1.clone().premultiply(q2)` | 左乘组合旋转（绕**世界轴**整体叠加） | 容易和 `multiply` 搞反 |
+| `q.setFromUnitVectors(a, b)` | 自动算最短路径，把方向 `a` 转到 `b` | `a`、`b` **都必须先归一化**成单位向量 |
+| `q.slerp(targetQ, t)` | 球面平滑插值过渡（`0 < t < 1`） | 想要丝滑转向动画时用它代替瞬间 `copy()` |
 
-### 具体计算过程
+---
 
-```javascript
-const a = new THREE.Vector3(0, 0, -1);
-const b = new THREE.Vector3(-1, -1, -1).normalize();
+## 章末小自测（先自己想，再展开核对）
 
-// 点积计算夹角
-const dot = a.dot(b);  // cos(θ)
-console.log('夹角余弦值:', dot);
+<details>
+<summary>1. 点 A = (30, 0, 0) 应用四元数 setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2) 旋转后落到 B(0, 30, 0)。从 +Z 轴正方向看过去，这是顺时针还是逆时针旋转？</summary>
 
-// 叉积计算旋转轴
-const cross = new THREE.Vector3().crossVectors(a, b);
-console.log('旋转轴:', cross);
-```
+**答：逆时针旋转 90°。**
+右手定则：右手大拇指指向旋转轴 `+Z`（朝向你），四指从 `+X` 弯向 `+Y` 正是逆时针方向。
+</details>
 
-## 可视化效果
+<details>
+<summary>2. 用 q.setFromAxisAngle(axis, angle) 绕 (0, 0, 1) 旋转 90° 时，四元数的 w 分量为什么是 cos(45°) 而不是 cos(90°)？</summary>
 
-您的代码中使用 ArrowHelper 来可视化这两个向量：
+**答：因为四元数旋转公式是夹心形式 p' = q · p · q⁻¹。**
+公式左右两边各旋转了半角 $\theta / 2 = 45^\circ$，合起来正好转满完整的 $90^\circ$，所以内部存的是 `w = cos(θ/2)` 与 `(x, y, z) = axis · sin(θ/2)`。
+</details>
 
-```javascript
-group.add(new THREE.ArrowHelper(a, model.position, 50, 0xff0000));  // 红色箭头：原始方向
-group.add(new THREE.ArrowHelper(b, model.position, 50, 0x00ff00));  // 绿色箭头：目标方向
-```
+<details>
+<summary>3. 在 Three.js 中，模型当前已有姿态 `model.quaternion`，如果希望它「绕着自己歪斜后的机身局部 X 轴」再侧翻 30°，应该用 `multiply(qRoll)` 还是 `premultiply(qRoll)`？</summary>
 
-- **红色箭头**：显示原始向量 `a` 的方向
-- **绿色箭头**：显示目标向量 `b` 的方向
-- **模型旋转**：从红色箭头方向转到绿色箭头方向
+**答：用右乘 `model.quaternion.multiply(qRoll)`。**
+右乘是在物体当前局部坐标系下叠加旋转；左乘 `premultiply(qRoll)` 则是绕世界固定坐标系整体旋转。
+</details>
 
-## 实际应用场景
+<details>
+<summary>4. `q.setFromUnitVectors(a, b)` 在底层偷偷用到了第 3 章的哪两个向量运算？传入 `a`、`b` 前必须注意什么？</summary>
 
-### 1. 飞机导航
-```javascript
-const currentHeading = new THREE.Vector3(0, 0, -1);  // 当前朝向
-const targetHeading = new THREE.Vector3(1, 0, 0);    // 目标朝向
-const rotationQ = new THREE.Quaternion().setFromUnitVectors(currentHeading, targetHeading);
-aircraft.quaternion.copy(rotationQ);
-```
+**答：底层用「叉乘 `a × b`」算出旋转轴，用「点乘 `a · b`」算出最短夹角。**
+传入前必须保证 `a` 和 `b` 都已经归一化（长度均为 1），否则生成的四元数会出错。
+</details>
 
-### 2. 相机注视
-```javascript
-const cameraForward = new THREE.Vector3(0, 0, -1);   // 相机默认朝向
-const lookAtDirection = target.position.clone().sub(camera.position).normalize();
-const lookRotation = new THREE.Quaternion().setFromUnitVectors(cameraForward, lookAtDirection);
-camera.quaternion.copy(lookRotation);
-```
+<details>
+<summary>5. 在 `02_四元数/mesh.js` 的渲染循环里，如果把 `q0.clone().multiply(q)` 漏写成 `q0.multiply(q)`，飞机画面会出现什么异常？</summary>
 
-### 3. 物体对齐
-```javascript
-const objectUp = new THREE.Vector3(0, 1, 0);         // 物体当前上方向
-const surfaceNormal = new THREE.Vector3(0.5, 0.8, 0.3).normalize();  // 表面法线
-const alignRotation = new THREE.Quaternion().setFromUnitVectors(objectUp, surfaceNormal);
-object.quaternion.copy(alignRotation);
-```
-
-## 优势总结
-
-1. **简单易用**：一行代码实现复杂的向量旋转
-2. **数学精确**：自动计算最短旋转路径
-3. **性能优秀**：避免了手动的三角函数计算
-4. **稳定可靠**：处理了各种边界情况
-
-## 注意事项
-
-1. **向量归一化**：确保输入向量是单位向量
-2. **特殊情况**：当两向量平行或反向时，结果可能不唯一
-3. **最短路径**：该方法总是选择最短的旋转路径
-
-这种向量旋转方法在 3D 图形学中非常常用，特别适合需要平滑、自然旋转效果的场景。
-
-
-
-
-
-# 实例讲解
-
-## 数学原理：极坐标转直角坐标
-
-这是极坐标系转换为直角坐标系的经典公式！
-
-### 极坐标系概念
-
-- R：距离原点的半径（您代码中是 100）
-
-- angle：与X轴正方向的夹角（弧度制）
-
-### 转换公式
-
-```tex
-x = R × cos(angle)
-z = R × sin(angle)
-```
-
-### 可视化理解
-
-以下图为例，以平面的Y轴角度向下看来计算圆周运动中x和z的值。
-
-```tex
-        Z轴
-        |
-        |
-    •---+---•---- X轴
-   /    |    \
-  /     |     \
- /      |      \
-•-------•-------•
-
-从Y轴向下俯视（鸟瞰视角）：
-
-       Z轴
-       ↑
-       |
-       |
-←------+------→ X轴
-       |
-       |
-       ↓
-
-飞机在这个水平面上做圆周运动
-```
-
-### 关键理解点
-
-1. Y轴是"高度轴"：飞机始终保持在 y = H = 30 的高度
-
-1. X-Z平面是"运动平面"：圆周运动发生在这个水平面上
-
-1. 俯视角度：就像从天空往下看飞机绕圆飞行
-
-想象一个半径为R的圆：
-
-- 当 angle = 0 时：x = R×cos(0) = R，z = R×sin(0) = 0 → 点在X轴正方向
-
-- 当 angle = π/2 时：x = R×cos(π/2) = 0，z = R×sin(π/2) = R → 点在Z轴正方向
-
-- 当 angle = π 时：x = R×cos(π) = -R，z = R×sin(π) = 0 → 点在X轴负方向
-
-- 当 angle = 3π/2 时：x = R×cos(3π/2) = 0，z = R×sin(3π/2) = -R → 点在Z轴负方向
-
-
-
-## 四元数环绕飞行原理
-
-详细解释这个Three.js代码中四元数实现飞行器环绕飞行的原理，以及为什么飞行器姿态没有完全指向中心的原因。
-
-### 1. 基本设置
-
-```javascript
-// 战斗机加载进来默认方向
-const a = new THREE.Vector3(-1, 0, 0);
-// 绕转中心坐标
-const target = new THREE.Vector3(0, H, 0);
-// 姿态角度初始值
-const q0 = plane.quaternion.clone();
-```
-
-- `a` 是飞机的初始朝向向量（向左）
-- `target` 是环绕中心点
-- `q0` 是飞机的初始四元数姿态
-
-### 2. 位置更新
-
-```javascript
-const x = R * Math.cos(angle);
-const z = R * Math.sin(angle);
-plane.position.x = x;
-plane.position.z = z;
-```
-
-这部分让飞机沿圆形轨道运动。
-
-### 3. 朝向计算
-
-```javascript
-// 战斗机指向的方向
-const b = target.clone().sub(plane.position).normalize();
-// 生成一个四元数，使得飞机从a旋转到b
-const q = new THREE.Quaternion();
-q.setFromUnitVectors(a, b);
-```
-
-**这里是关键**：
-
-- `b` 是从飞机当前位置指向中心点的单位向量
-- `q` 是让飞机从初始方向 `a` 旋转到朝向中心方向 `b` 的四元数
-
-### 4. 附加旋转
-
-```javascript
-// 创建向下侧偏45度的四元数
-const rollQuaternion = new THREE.Quaternion();
-rollQuaternion.setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 6);
-const roll2Quaternion = new THREE.Quaternion();
-roll2Quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 10);
-
-// 组合旋转
-const newQ = q0.clone().multiply(q).multiply(rollQuaternion).multiply(roll2Quaternion).multiply(roll2Quaternion);
-```
-
-## 为什么飞行器姿态没有完全指向中心？
-
-这正是你观察到的关键问题！原因有以下几点：
-
-### 1. **附加旋转的影响**
-
-代码中添加了两个额外的旋转：
-
-- `rollQuaternion`：绕X轴旋转-30度
-- `roll2Quaternion`：绕Z轴旋转18度
-
-这些附加旋转改变了最终的朝向，所以飞机不再完全指向中心。
-
-### 2. **四元数乘法的顺序**
-
-四元数乘法不满足交换律，顺序很重要：
-
-```javascript
-const newQ = q0.clone().multiply(q).multiply(rollQuaternion).multiply(roll2Quaternion).multiply(roll2Quaternion);
-```
-
-这个顺序意味着：
-
-1. 先应用初始姿态 `q0`
-2. 然后朝向中心 `q`
-3. 接着应用各种附加旋转
-
-### 3. **坐标系转换问题**
-
-`rollQuaternion` 使用的是 `new THREE.Vector3(1, 0, 0)` 作为旋转轴，但这个轴是在**世界坐标系**中的，而不是飞机的**局部坐标系**。当飞机已经旋转后，世界坐标系的X轴不再是飞机的"前进方向"。
-
-## 如何实现完全朝向中心？
-
-如果你想让飞机完全朝向中心，应该这样修改：
-
-```javascript
-// 只使用朝向中心的四元数，不添加额外旋转
-const newQ = q0.clone().multiply(q);
-plane.quaternion.copy(newQ);
-```
-
-或者如果需要一些倾斜效果，应该在**局部坐标系**中应用旋转：
-
-```javascript
-// 先朝向中心
-let newQ = q0.clone().multiply(q);
-// 然后在飞机的局部坐标系中应用倾斜
-const localRoll = new THREE.Quaternion();
-localRoll.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 6); // 绕局部Z轴倾斜
-newQ.multiply(localRoll);
-plane.quaternion.copy(newQ);
-```
-
-## 切线飞行方法
-
-代码中注释掉的切线飞行方法更加直观：
-
-```javascript
-const x2 = R * Math.cos(angle + 0.001);
-const z2 = R * Math.sin(angle + 0.001);
-const b = new THREE.Vector3(x2 - x, 0, z2 - z).normalize();
-```
-
-这里的 `b` 是切线方向向量，让飞机始终沿着飞行方向前进，这样看起来更自然。
-
-**总结**：你的观察是正确的！飞机没有完全朝向中心是因为代码添加了额外的旋转变换。如果要实现完全朝向中心的效果，需要移除或调整这些附加旋转。
-
-我来详细讲解四元数是如何实现旋转角度始终保持朝向中心点target的原理。
-
-让我详细解释四元数如何实现旋转角度始终保持朝向中心点target的数学原理：
-
-## 🎯 核心数学原理
-
-### 1. 方向向量计算
-
-```javascript
-const b = target.clone().sub(plane.position).normalize();
-```
-
-这一步的数学含义：
-
-- `target - position` 得到从飞机当前位置指向目标的向量
-- `normalize()` 将其转换为单位向量（长度为1）
-- **b⃗** 就是我们希望飞机朝向的**目标方向**
-
-### 2. 初始朝向定义
-
-```javascript
-const a = new THREE.Vector3(-1, 0, 0);
-```
-
-- **a⃗** 代表飞机模型在**默认状态下**的朝向
-- 这个向量定义了"飞机正前方"在模型坐标系中的方向
-
-### 3. 四元数旋转计算
-
-```javascript
-const q = new THREE.Quaternion();
-q.setFromUnitVectors(a, b);
-```
-
-## 🔬 setFromUnitVectors 的数学推导
-
-这个方法内部执行以下数学运算：
-
-### 步骤1：计算旋转轴
-
-```
-旋转轴 = a⃗ × b⃗ (叉积)
-```
-
-叉积得到垂直于a⃗和b⃗所在平面的向量，这就是旋转轴。
-
-### 步骤2：计算旋转角度
-
-```
-cos(θ) = a⃗ · b⃗ (点积)
-θ = arccos(a⃗ · b⃗)
-```
-
-### 步骤3：构建四元数
-
-四元数的形式为：**q = (w, x, y, z)**
-
-```
-w = cos(θ/2)
-(x, y, z) = sin(θ/2) × 旋转轴的单位向量
-```
-
-## 💡 为什么四元数能实现精确朝向？
-
-### 1. **数学保证**
-
-四元数天然具有这样的性质：给定两个单位向量a⃗和b⃗，总能找到唯一的最短路径旋转，将a⃗旋转到b⃗。
-
-### 2. **几何直观**
-
-想象在球面上，从点A到点B的最短路径就是大圆弧。四元数计算的就是这个最短路径对应的旋转。
-
-### 3. **代码实现的精确性**
-
-javascript
-
-```javascript
-// 每一帧都重新计算目标方向
-const b = target.clone().sub(plane.position).normalize();
-// 然后立即计算对应的旋转四元数
-const q = new THREE.Quaternion();
-q.setFromUnitVectors(a, b);
-```
-
-这意味着：
-
-- **实时性**：每帧都根据当前位置重新计算朝向
-- **精确性**：数学上保证了从a⃗到b⃗的准确转换
-- **一致性**：无论飞机在圆形轨道的哪个位置，都能准确朝向中心
-
-## 🎮 完整的朝向流程
-
-1. **计算当前位置**：`(x, y, z) = (R×cos(θ), H, R×sin(θ))`
-2. **计算目标方向**：`b⃗ = normalize(target - position)`
-3. **生成旋转四元数**：`q = fromUnitVectors(a⃗, b⃗)`
-4. **应用旋转**：`newQuaternion = q0 × q`
-
-## 🔍 关键洞察
-
-四元数的强大之处在于：
-
-- **自动处理3D空间的复杂旋转**
-- **避免万向锁问题**
-- **提供最短路径旋转**
-- **数学上的完备性保证**
-
-这就是为什么即使飞机在做复杂的3D环绕运动，四元数依然能够确保它始终精确朝向中心点的原因。每一帧的计算都是基于当前的几何关系，数学上保证了朝向的准确性。
-
+**答：飞机姿态会失控越转越快。**
+因为 `multiply()` 会原地改写调用者 `q0`，第一帧之后 `q0` 就不再是初始姿态，而是每一帧把新的 `q` 不断累乘上去，导致旋转速度彻底失控。
+</details>

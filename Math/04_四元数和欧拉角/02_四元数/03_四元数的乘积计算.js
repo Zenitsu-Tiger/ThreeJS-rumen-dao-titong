@@ -15,9 +15,9 @@ loader.load('./bf109.glb', gltf => {
   model.add(axesHelper);
 
   const q1 = new THREE.Quaternion();
-  // 绕z轴旋转60度
+  // 绕z轴旋转30度（Math.PI / 6）
   q1.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 6);
-  // 绕x轴旋转60度
+  // 绕x轴旋转30度（Math.PI / 6）
   const q2 = new THREE.Quaternion();
   q2.setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 6);
 
