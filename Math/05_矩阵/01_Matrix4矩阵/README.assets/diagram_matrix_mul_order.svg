@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" width="880" height="340">
+  <defs>
+    <marker id="mo-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ade80"/>
+    </marker>
+    <marker id="mo-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#60a5fa"/>
+    </marker>
+    <marker id="mo-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="880" height="340" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="22" y="32" fill="#f1f5f9" font-family="'Microsoft YaHei', sans-serif" font-size="15.5" font-weight="bold">矩阵乘法顺序生死对照（03_顶点坐标进行矩阵变换.js）：从右往左生效，顺序一换落点全变！</text>
+  <line x1="18" y1="45" x2="862" y2="45" stroke="#30363d" stroke-width="1"/>
+
+  <!-- ==================== 方案 A：R * T（先平移 +50，再绕 Z 转 90°） ==================== -->
+  <rect x="20" y="58" width="412" height="264" rx="8" fill="#0d1117" stroke="#22c55e" stroke-width="1.2"/>
+  <text x="36" y="82" fill="#4ade80" font-family="'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="bold">① 方案 A：R.clone().multiply(T) → 先平移 T，再旋转 R</text>
+
+  <!-- 坐标系原点 (105, 255), 缩放 1.35px per unit -> 50=67.5px, 100=135px -->
+  <line x1="75" y1="255" x2="310" y2="255" stroke="#475569" stroke-width="1.4" marker-end="url(#mo-m)"/>
+  <line x1="105" y1="278" x2="105" y2="100" stroke="#475569" stroke-width="1.4" marker-end="url(#mo-m)"/>
+  <text x="304" y="272" fill="#94a3b8" font-family="Consolas, monospace" font-size="11.5">+X</text>
+  <text x="86" y="108" fill="#94a3b8" font-family="Consolas, monospace" font-size="11.5">+Y</text>
+
+  <!-- Step 1: (50,0) -> (100,0) 即 (172.5, 255) -> (240, 255) -->
+  <line x1="172.5" y1="255" x2="233" y2="255" stroke="#4ade80" stroke-width="3" marker-end="url(#mo-g)"/>
+  <text x="205" y="245" text-anchor="middle" fill="#86efac" font-family="'Microsoft YaHei', sans-serif" font-size="11" font-weight="bold">① 平移+50</text>
+
+  <!-- Step 2: (100,0) 绕原点逆时针转 90° 到 (0,100) 即 (240, 255) -> (105, 120), 半径 135 -->
+  <path d="M 240 255 A 135 135 0 0 0 112 120" fill="none" stroke="#4ade80" stroke-width="2.8" stroke-dasharray="6 4" marker-end="url(#mo-g)"/>
+  <text x="225" y="168" fill="#4ade80" font-family="'Microsoft YaHei', sans-serif" font-size="12" font-weight="bold">② 绕原点逆时针 90°</text>
+
+  <!-- 起点、中间点、终点 -->
+  <circle cx="172.5" cy="255" r="5.5" fill="#ef4444"/><text x="172.5" y="275" text-anchor="middle" fill="#fca5a5" font-family="Consolas, monospace" font-size="11">起点(50,0)</text>
+  <circle cx="240" cy="255" r="4.5" fill="#fbbf24"/><text x="252" y="275" text-anchor="middle" fill="#fde047" font-family="Consolas, monospace" font-size="11">中转(100,0)</text>
+  <circle cx="105" cy="120" r="6.5" fill="#22c55e" stroke="#bbf7d0" stroke-width="2"/><text x="168" y="122" fill="#4ade80" font-family="Consolas, monospace" font-size="12.5" font-weight="bold">终点 (0, 100, 0)</text>
+
+  <text x="36" y="306" fill="#bbf7d0" font-family="Consolas, monospace" font-size="12">R × (T × p)：离 p 更近的 T 先执行 → 最终落到 (0, 100, 0)！</text>
+
+  <!-- ==================== 方案 B：T * R（先绕 Z 转 90°，再平移 +50） ==================== -->
+  <rect x="448" y="58" width="412" height="264" rx="8" fill="#0d1117" stroke="#60a5fa" stroke-width="1.2"/>
+  <text x="464" y="82" fill="#60a5fa" font-family="'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="bold">② 方案 B：T.clone().multiply(R) → 先旋转 R，再平移 T</text>
+
+  <!-- 坐标系原点 (535, 255), 缩放 1.35px -> 50=67.5px -->
+  <line x1="505" y1="255" x2="740" y2="255" stroke="#475569" stroke-width="1.4" marker-end="url(#mo-m)"/>
+  <line x1="535" y1="278" x2="535" y2="100" stroke="#475569" stroke-width="1.4" marker-end="url(#mo-m)"/>
+  <text x="734" y="272" fill="#94a3b8" font-family="Consolas, monospace" font-size="11.5">+X</text>
+  <text x="516" y="108" fill="#94a3b8" font-family="Consolas, monospace" font-size="11.5">+Y</text>
+
+  <!-- Step 1: (50,0) 绕原点转 90° 到 (0,50) 即 (602.5, 255) -> (535, 187.5), 半径 67.5 -->
+  <path d="M 602.5 255 A 67.5 67.5 0 0 0 541 188" fill="none" stroke="#60a5fa" stroke-width="2.8" stroke-dasharray="6 4" marker-end="url(#mo-b)"/>
+  <text x="615" y="228" fill="#93c5fd" font-family="'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="bold">① 先绕原点 90°</text>
+
+  <!-- Step 2: (0,50) 沿 +X 平移 +50 到 (50,50) 即 (535, 187.5) -> (602.5, 187.5) -->
+  <line x1="535" y1="187.5" x2="595" y2="187.5" stroke="#60a5fa" stroke-width="3" marker-end="url(#mo-b)"/>
+  <text x="572" y="176" text-anchor="middle" fill="#60a5fa" font-family="'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="bold">② 再平移 +50</text>
+
+  <!-- 起点、中间点、终点 -->
+  <circle cx="602.5" cy="255" r="5.5" fill="#ef4444"/><text x="602.5" y="275" text-anchor="middle" fill="#fca5a5" font-family="Consolas, monospace" font-size="11">起点(50,0)</text>
+  <circle cx="535" cy="187.5" r="4.5" fill="#fbbf24"/><text x="498" y="185" text-anchor="middle" fill="#fde047" font-family="Consolas, monospace" font-size="11">中转(0,50)</text>
+  <circle cx="602.5" cy="187.5" r="6.5" fill="#3b82f6" stroke="#bfdbfe" stroke-width="2"/><text x="680" y="191" fill="#60a5fa" font-family="Consolas, monospace" font-size="12.5" font-weight="bold">终点 (50, 50, 0)</text>
+
+  <text x="464" y="306" fill="#fca5a5" font-family="'Microsoft YaHei', sans-serif" font-size="11.5">⚠️ 原笔记算成 (100,50,0) 是错的！先转到 (0,50) 再加 50 应为 (50,50,0)！</text>
+</svg>

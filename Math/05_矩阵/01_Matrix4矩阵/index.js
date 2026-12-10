@@ -1,8 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import model from './01_4x4矩阵.js';
-import { GUI } from 'three/examples/jsm/libs/lil-gui.module.min.js';
-import TWEEN from '@tweenjs/tween.js';
+// 可按需切换本节其他模块：01_4x4矩阵.js、02_matrix4的应用.js、03_顶点坐标进行矩阵变换.js、mesh.js
 
 //场景
 const scene = new THREE.Scene();
@@ -19,7 +18,7 @@ scene.add(directionalLight);
 const ambient = new THREE.AmbientLight(0xffffff, 0.4);
 scene.add(ambient);
 
-// 正投影相机
+// 透视投影相机
 const width = window.innerWidth;
 const height = window.innerHeight;
 
@@ -42,19 +41,19 @@ renderer.setSize(width, height);
 // 将渲染器的canvas添加到body中
 document.body.appendChild(renderer.domElement);
 
-function render() {
-  renderer.render(scene, camera);
-  TWEEN.update();
-  requestAnimationFrame(render);
-}
-render();
-console.log('本地矩阵',model.matrix);
-console.log('世界矩阵',model.matrixWorld);
-
 const controls = new OrbitControls(camera, renderer.domElement);
 // controls是控制器，target是控制器的目标点，set是设置控制器的目标点
 controls.target.set(0, 0, 0);
 controls.update();
+
+function render() {
+  renderer.render(scene, camera);
+  requestAnimationFrame(render);
+}
+render();
+// 注意：renderer.render() 首次执行后会自动更新场景中所有对象的 matrix 与 matrixWorld
+console.log('本地矩阵', model.matrix);
+console.log('世界矩阵', model.matrixWorld);
 // 画布跟随窗口变化
 window.onresize = function () {
   const width = window.innerWidth;

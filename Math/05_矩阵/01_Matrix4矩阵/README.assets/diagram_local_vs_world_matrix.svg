@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 305" width="860" height="305">
+  <defs>
+    <marker id="lw-y" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="lw-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ade80"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="860" height="305" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="22" y="32" fill="#f1f5f9" font-family="'Microsoft YaHei', sans-serif" font-size="15.5" font-weight="bold">本地矩阵 matrix vs 世界矩阵 matrixWorld（mesh.js）：父子嵌套是怎么算出来的？</text>
+  <line x1="18" y1="45" x2="842" y2="45" stroke="#30363d" stroke-width="1"/>
+
+  <!-- 左侧：父子嵌套视觉链 -->
+  <rect x="20" y="58" width="460" height="228" rx="8" fill="#0d1117" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="36" y="82" fill="#38bdf8" font-family="'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="bold">① 父级 group + 子级 mesh 的矩阵传递链</text>
+
+  <!-- 场景根节点 -->
+  <rect x="36" y="100" width="110" height="58" rx="6" fill="#161b22" stroke="#64748b"/>
+  <text x="91" y="122" text-anchor="middle" fill="#cbd5e1" font-family="Consolas, monospace" font-size="12" font-weight="bold">Scene 场景</text>
+  <text x="91" y="143" text-anchor="middle" fill="#94a3b8" font-family="Consolas, monospace" font-size="11">原点 (0,0,0)</text>
+
+  <line x1="146" y1="129" x2="176" y2="129" stroke="#fbbf24" stroke-width="2" marker-end="url(#lw-y)"/>
+
+  <!-- 父级 group -->
+  <rect x="180" y="100" width="132" height="58" rx="6" fill="#422006" stroke="#eab308" stroke-width="1.4"/>
+  <text x="246" y="122" text-anchor="middle" fill="#fde047" font-family="Consolas, monospace" font-size="12" font-weight="bold">父级 group</text>
+  <text x="246" y="143" text-anchor="middle" fill="#fef08a" font-family="Consolas, monospace" font-size="11">pos = (10, 0, 0)</text>
+
+  <line x1="312" y1="129" x2="342" y2="129" stroke="#4ade80" stroke-width="2" marker-end="url(#lw-g)"/>
+
+  <!-- 子级 mesh -->
+  <rect x="346" y="100" width="120" height="58" rx="6" fill="#052e16" stroke="#22c55e" stroke-width="1.4"/>
+  <text x="406" y="122" text-anchor="middle" fill="#4ade80" font-family="Consolas, monospace" font-size="12" font-weight="bold">子级 mesh</text>
+  <text x="406" y="143" text-anchor="middle" fill="#bbf7d0" font-family="Consolas, monospace" font-size="11">pos = (1, 2, 3)</text>
+
+  <!-- 核心公式框 -->
+  <rect x="36" y="176" width="430" height="94" rx="6" fill="#161b22" stroke="#334155"/>
+  <text x="50" y="198" fill="#86efac" font-family="Consolas, monospace" font-size="12" font-weight="bold">mesh.matrix      (本地矩阵) → 平移 = (1, 2, 3)  [相对爸爸]</text>
+  <text x="50" y="222" fill="#fde047" font-family="Consolas, monospace" font-size="12" font-weight="bold">mesh.matrixWorld (世界矩阵) = group.matrixWorld × mesh.matrix</text>
+  <text x="50" y="246" fill="#38bdf8" font-family="Consolas, monospace" font-size="12.5" font-weight="bold">                            → 平移 = (11, 2, 3) [相对世界原点]</text>
+  <text x="50" y="263" fill="#94a3b8" font-family="'Microsoft YaHei', sans-serif" font-size="10.5">就像「你坐在火车第 1 节车厢里往前走了 1 米，火车开出站 10 米，你离车站就是 11 米」</text>
+
+  <!-- 右侧：渲染前打印全是 0 的大坑 -->
+  <rect x="496" y="58" width="344" height="228" rx="8" fill="#0d1117" stroke="#f87171" stroke-width="1.2"/>
+  <text x="512" y="82" fill="#f87171" font-family="'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="bold">② 渲染前打印矩阵必踩的 2 个大坑</text>
+
+  <rect x="512" y="98" width="312" height="54" rx="6" fill="#2a0a0a" stroke="#dc2626"/>
+  <text x="524" y="118" fill="#fca5a5" font-family="'Microsoft YaHei', sans-serif" font-size="12" font-weight="bold">❌ 坑 1：不调更新直接打印</text>
+  <text x="524" y="139" fill="#e2e8f0" font-family="'Microsoft YaHei', sans-serif" font-size="11">render() 之前矩阵未计算，平移全是 (0, 0, 0)！</text>
+
+  <rect x="512" y="162" width="312" height="54" rx="6" fill="#2a0a0a" stroke="#dc2626"/>
+  <text x="524" y="182" fill="#fca5a5" font-family="'Microsoft YaHei', sans-serif" font-size="12" font-weight="bold">❌ 坑 2：只调 mesh.updateMatrixWorld()</text>
+  <text x="524" y="203" fill="#e2e8f0" font-family="'Microsoft YaHei', sans-serif" font-size="11">父级 group 还没更新，世界矩阵漏掉 +10 变 (1,2,3)！</text>
+
+  <rect x="512" y="226" width="312" height="46" rx="6" fill="#052e16" stroke="#22c55e" stroke-width="1.4"/>
+  <text x="524" y="245" fill="#4ade80" font-family="'Microsoft YaHei', sans-serif" font-size="12" font-weight="bold">✅ 正确：group.updateMatrixWorld(true)</text>
+  <text x="524" y="263" fill="#bbf7d0" font-family="'Microsoft YaHei', sans-serif" font-size="11">从父级往下递归刷一遍，立刻拿到真实 (11, 2, 3)！</text>
+</svg>

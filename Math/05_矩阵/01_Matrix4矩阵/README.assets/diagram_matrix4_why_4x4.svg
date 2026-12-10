@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 350" width="880" height="350">
+  <defs>
+    <marker id="m4-y" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="m4-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="880" height="350" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="22" y="32" fill="#f1f5f9" font-family="'Microsoft YaHei', sans-serif" font-size="15.5" font-weight="bold">THREE.Matrix4 解剖图：16 个格子各管什么？为什么按「列优先」存进 elements？</text>
+  <line x1="18" y1="45" x2="862" y2="45" stroke="#30363d" stroke-width="1"/>
+
+  <!-- ==================== 左侧：4x4 数学矩阵（功能分区） ==================== -->
+  <rect x="20" y="58" width="400" height="274" rx="8" fill="#0d1117" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="36" y="82" fill="#38bdf8" font-family="'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="bold">① 数学书上的 4×4 矩阵（3 大功能分区）</text>
+
+  <!-- 左上 3x3 旋转+缩放区 -->
+  <rect x="52" y="100" width="234" height="132" rx="6" fill="rgba(56,189,248,0.10)" stroke="#38bdf8" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <!-- 右上 3x1 平移区 -->
+  <rect x="294" y="100" width="90" height="132" rx="6" fill="rgba(250,204,21,0.14)" stroke="#eab308" stroke-width="1.6"/>
+  <!-- 底部 1x4 齐次行 -->
+  <rect x="52" y="238" width="332" height="36" rx="6" fill="rgba(148,163,184,0.10)" stroke="#475569" stroke-width="1"/>
+
+  <!-- 16 个格子内容（标出下标 e[idx]） -->
+  <!-- 第 1 列 -->
+  <rect x="60" y="108" width="68" height="34" rx="4" fill="#052e16" stroke="#22c55e"/><text x="94" y="124" text-anchor="middle" fill="#4ade80" font-family="Consolas, monospace" font-size="12" font-weight="bold">Sx</text><text x="94" y="138" text-anchor="middle" fill="#86efac" font-family="Consolas, monospace" font-size="10">e[0]</text>
+  <text x="94" y="168" text-anchor="middle" fill="#94a3b8" font-family="Consolas, monospace" font-size="11">e[1]</text>
+  <text x="94" y="210" text-anchor="middle" fill="#94a3b8" font-family="Consolas, monospace" font-size="11">e[2]</text>
+  <text x="94" y="260" text-anchor="middle" fill="#94a3b8" font-family="Consolas, monospace" font-size="11">0 (e[3])</text>
+
+  <!-- 第 2 列 -->
+  <text x="170" y="128" text-anchor="middle" fill="#94a3b8" font-family="Consolas, monospace" font-size="11">e[4]</text>
+  <rect x="136" y="149" width="68" height="34" rx="4" fill="#052e16" stroke="#22c55e"/><text x="170" y="165" text-anchor="middle" fill="#4ade80" font-family="Consolas, monospace" font-size="12" font-weight="bold">Sy</text><text x="170" y="179" text-anchor="middle" fill="#86efac" font-family="Consolas, monospace" font-size="10">e[5]</text>
+  <text x="170" y="210" text-anchor="middle" fill="#94a3b8" font-family="Consolas, monospace" font-size="11">e[6]</text>
+  <text x="170" y="260" text-anchor="middle" fill="#94a3b8" font-family="Consolas, monospace" font-size="11">0 (e[7])</text>
+
+  <!-- 第 3 列 -->
+  <text x="246" y="128" text-anchor="middle" fill="#94a3b8" font-family="Consolas, monospace" font-size="11">e[8]</text>
+  <text x="246" y="168" text-anchor="middle" fill="#94a3b8" font-family="Consolas, monospace" font-size="11">e[9]</text>
+  <rect x="212" y="190" width="68" height="34" rx="4" fill="#052e16" stroke="#22c55e"/><text x="246" y="206" text-anchor="middle" fill="#4ade80" font-family="Consolas, monospace" font-size="12" font-weight="bold">Sz</text><text x="246" y="220" text-anchor="middle" fill="#86efac" font-family="Consolas, monospace" font-size="10">e[10]</text>
+  <text x="246" y="260" text-anchor="middle" fill="#94a3b8" font-family="Consolas, monospace" font-size="11">0 (e[11])</text>
+
+  <!-- 第 4 列（平移列！） -->
+  <rect x="303" y="108" width="72" height="34" rx="4" fill="#422006" stroke="#facc15"/><text x="339" y="124" text-anchor="middle" fill="#fde047" font-family="Consolas, monospace" font-size="12" font-weight="bold">Tx</text><text x="339" y="138" text-anchor="middle" fill="#fef08a" font-family="Consolas, monospace" font-size="10">e[12]</text>
+  <rect x="303" y="149" width="72" height="34" rx="4" fill="#422006" stroke="#facc15"/><text x="339" y="165" text-anchor="middle" fill="#fde047" font-family="Consolas, monospace" font-size="12" font-weight="bold">Ty</text><text x="339" y="179" text-anchor="middle" fill="#fef08a" font-family="Consolas, monospace" font-size="10">e[13]</text>
+  <rect x="303" y="190" width="72" height="34" rx="4" fill="#422006" stroke="#facc15"/><text x="339" y="206" text-anchor="middle" fill="#fde047" font-family="Consolas, monospace" font-size="12" font-weight="bold">Tz</text><text x="339" y="220" text-anchor="middle" fill="#fef08a" font-family="Consolas, monospace" font-size="10">e[14]</text>
+  <text x="339" y="260" text-anchor="middle" fill="#f8fafc" font-family="Consolas, monospace" font-size="11" font-weight="bold">1 (e[15])</text>
+
+  <!-- 底部说明 -->
+  <text x="36" y="297" fill="#86efac" font-family="'Microsoft YaHei', sans-serif" font-size="11.5">• 左上 3×3（蓝框）：管旋转 + 缩放（无旋转时对角线即 Sx/Sy/Sz）</text>
+  <text x="36" y="317" fill="#fde047" font-family="'Microsoft YaHei', sans-serif" font-size="11.5">• 第 4 列（黄框）：管平移 Tx/Ty/Tz；底行固定 0,0,0,1</text>
+
+  <!-- ==================== 右侧：列优先存进 elements[0..15] ==================== -->
+  <rect x="436" y="58" width="424" height="274" rx="8" fill="#0d1117" stroke="#eab308" stroke-width="1.2"/>
+  <text x="452" y="82" fill="#fbbf24" font-family="'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="bold">② Three.js 内存按「列优先」一列一列摊平</text>
+
+  <!-- 4 行数组块展示列优先 -->
+  <rect x="452" y="98" width="392" height="34" rx="5" fill="#161b22" stroke="#334155"/>
+  <text x="464" y="119" fill="#94a3b8" font-family="'Microsoft YaHei', sans-serif" font-size="11.5">第 1 列 →</text>
+  <text x="530" y="119" fill="#4ade80" font-family="Consolas, monospace" font-size="12.5" font-weight="bold">[0]=Sx</text>
+  <text x="598" y="119" fill="#cbd5e1" font-family="Consolas, monospace" font-size="12">[1]=0    [2]=0    [3]=0</text>
+
+  <rect x="452" y="139" width="392" height="34" rx="5" fill="#161b22" stroke="#334155"/>
+  <text x="464" y="160" fill="#94a3b8" font-family="'Microsoft YaHei', sans-serif" font-size="11.5">第 2 列 →</text>
+  <text x="530" y="160" fill="#cbd5e1" font-family="Consolas, monospace" font-size="12">[4]=0</text>
+  <text x="598" y="160" fill="#4ade80" font-family="Consolas, monospace" font-size="12.5" font-weight="bold">[5]=Sy</text>
+  <text x="668" y="160" fill="#cbd5e1" font-family="Consolas, monospace" font-size="12">[6]=0    [7]=0</text>
+
+  <rect x="452" y="180" width="392" height="34" rx="5" fill="#161b22" stroke="#334155"/>
+  <text x="464" y="201" fill="#94a3b8" font-family="'Microsoft YaHei', sans-serif" font-size="11.5">第 3 列 →</text>
+  <text x="530" y="201" fill="#cbd5e1" font-family="Consolas, monospace" font-size="12">[8]=0    [9]=0</text>
+  <text x="668" y="201" fill="#4ade80" font-family="Consolas, monospace" font-size="12.5" font-weight="bold">[10]=Sz</text>
+  <text x="744" y="201" fill="#cbd5e1" font-family="Consolas, monospace" font-size="12">[11]=0</text>
+
+  <rect x="452" y="221" width="392" height="36" rx="5" fill="#422006" stroke="#facc15" stroke-width="1.4"/>
+  <text x="464" y="243" fill="#fde047" font-family="'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="bold">第 4 列 →</text>
+  <text x="530" y="243" fill="#fef08a" font-family="Consolas, monospace" font-size="12.5" font-weight="bold">[12]=Tx  [13]=Ty  [14]=Tz</text>
+  <text x="744" y="243" fill="#f8fafc" font-family="Consolas, monospace" font-size="12">[15]=1</text>
+
+  <!-- 为什么必须 4x4 -->
+  <rect x="452" y="269" width="392" height="50" rx="6" fill="#172554" stroke="#3b82f6" stroke-width="1"/>
+  <text x="464" y="289" fill="#93c5fd" font-family="'Microsoft YaHei', sans-serif" font-size="12" font-weight="bold">为什么 3D 坐标非要多加第 4 维（齐次坐标 w = 1）？</text>
+  <text x="464" y="309" fill="#e2e8f0" font-family="'Microsoft YaHei', sans-serif" font-size="11.5">3×3 只能做乘法（缩放/旋转），加了 w=1 才能把加法 x+Tx 塞进矩阵乘法！</text>
+</svg>
