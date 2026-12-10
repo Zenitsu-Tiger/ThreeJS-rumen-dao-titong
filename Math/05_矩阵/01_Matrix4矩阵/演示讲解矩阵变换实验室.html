@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>05 · Three.js 4×4 矩阵变换交互实验室</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0d1117;
+      color: #f1f5f9;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .app {
+      width: 100%;
+      max-width: 960px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .header p {
+      margin: 0;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid #30363d;
+      font-size: 13px;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .ord-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0d1117;
+      color: #e2e8f0;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .ord-btn:hover { border-color: #38bdf8; }
+    .ord-btn.active {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+    .sliders {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      color: #94a3b8;
+    }
+    .sliders label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sliders strong {
+      color: #f8fafc;
+      font-family: Consolas, monospace;
+      min-width: 34px;
+      display: inline-block;
+    }
+    .sliders input[type="range"] {
+      width: 110px;
+      accent-color: #3b82f6;
+      cursor: pointer;
+    }
+    .main {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: 16px;
+    }
+    @media (max-width: 760px) {
+      .main { grid-template-columns: 1fr; }
+    }
+    canvas {
+      width: 100%;
+      height: 360px;
+      display: block;
+      border-radius: 10px;
+      border: 1px solid #30363d;
+      background: #0d1117;
+    }
+    .panel {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .panel-title {
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .panel-sub {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+    .mat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      font-family: Consolas, monospace;
+    }
+    .cell {
+      border-radius: 6px;
+      border: 1px solid #262c36;
+      background: #161b22;
+      padding: 7px 4px;
+      text-align: center;
+    }
+    .cell.rot {
+      border-color: #2563eb;
+      background: rgba(37, 99, 235, 0.14);
+    }
+    .cell.trans {
+      border-color: #eab308;
+      background: rgba(234, 179, 8, 0.16);
+    }
+    .cell-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .cell-idx {
+      font-size: 10px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+    .readout {
+      border-top: 1px solid #262c36;
+      padding-top: 10px;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.75;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: #94a3b8;
+    }
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>Three.js Matrix4 变换顺序与列优先 16 格交互实验室</h1>
+      <p>完全离线可双击打开 · 实时演示 R × T 与 T × R 差异及 elements[0..15] 数值映射</p>
+    </div>
+
+    <div class="controls">
+      <div class="btn-group">
+        <button data-order="RT" class="ord-btn active">R × T (先平移再旋转)</button>
+        <button data-order="TR" class="ord-btn">T × R (先旋转再平移)</button>
+      </div>
+      <div class="sliders">
+        <label>
+          <span>平移 Tx = <strong id="txVal">50</strong></span>
+          <input id="slTx" type="range" min="0" max="80" value="50" />
+        </label>
+        <label>
+          <span>绕 Z 旋转 θ = <strong id="degVal">90°</strong></span>
+          <input id="slDeg" type="range" min="0" max="180" value="90" />
+        </label>
+      </div>
+    </div>
+
+    <div class="main">
+      <div>
+        <canvas id="canvas"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#ef4444;"></i>原始点 p0(50, 0)</span>
+          <span><i class="dot" style="background:#eab308;"></i>第 1 步中间点</span>
+          <span><i class="dot" style="background:#22c55e;"></i>R×T 终点</span>
+          <span><i class="dot" style="background:#3b82f6;"></i>T×R 终点</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div>
+          <div class="panel-head">
+            <span id="matTitle" class="panel-title">M = R × T</span>
+            <span class="panel-sub">Three.js 列优先 e[0..15]</span>
+          </div>
+          <div id="matGrid" class="mat-grid"></div>
+        </div>
+        <div id="stepReadout" class="readout"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const ordBtns = Array.from(document.querySelectorAll('.ord-btn'));
+    const slTx = document.getElementById('slTx');
+    const slDeg = document.getElementById('slDeg');
+    const txVal = document.getElementById('txVal');
+    const degVal = document.getElementById('degVal');
+    const matTitle = document.getElementById('matTitle');
+    const matGrid = document.getElementById('matGrid');
+    const stepReadout = document.getElementById('stepReadout');
+
+    let order = 'RT';
+    let tx = 50;
+    let deg = 90;
+    const P0 = { x: 50, y: 0 };
+
+    function compute() {
+      const rad = (deg * Math.PI) / 180;
+      const c = Math.cos(rad);
+      const s = Math.sin(rad);
+
+      let e, mid, end;
+      if (order === 'RT') {
+        e = [
+          c, s, 0, 0,
+          -s, c, 0, 0,
+          0, 0, 1, 0,
+          c * tx, s * tx, 0, 1
+        ];
+        mid = { x: P0.x + tx, y: P0.y };
+        end = { x: mid.x * c - mid.y * s, y: mid.x * s + mid.y * c };
+      } else {
+        e = [
+          c, s, 0, 0,
+          -s, c, 0, 0,
+          0, 0, 1, 0,
+          tx, 0, 0, 1
+        ];
+        mid = { x: P0.x * c - P0.y * s, y: P0.x * s + P0.y * c };
+        end = { x: mid.x + tx, y: mid.y };
+      }
+      return { e, mid, end, rad };
+    }
+
+    function drawArrow(x1, y1, x2, y2, color, width = 2.6) {
+      if (Math.hypot(x2 - x1, y2 - y1) < 3) return;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      const head = 9;
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - head * Math.cos(ang - 0.42), y2 - head * Math.sin(ang - 0.42));
+      ctx.lineTo(x2 - head * Math.cos(ang + 0.42), y2 - head * Math.sin(ang + 0.42));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function renderMatrixGrid(e) {
+      matTitle.textContent = order === 'RT' ? 'M = R × T（先平移再旋转）' : 'M = T × R（先旋转再平移）';
+      matGrid.innerHTML = '';
+      for (let row = 0; row < 4; row++) {
+        for (let col = 0; col < 4; col++) {
+          const idx = col * 4 + row;
+          const val = Math.abs(e[idx]) < 1e-4 ? 0 : e[idx];
+          const cell = document.createElement('div');
+          let cls = 'cell';
+          if (col === 3 && row < 3) cls += ' trans';
+          else if (col < 2 && row < 2) cls += ' rot';
+          cell.className = cls;
+          const txt = Number.isInteger(val) ? String(val) : val.toFixed(2);
+          cell.innerHTML = `<div class="cell-val">${txt}</div><div class="cell-idx">e[${idx}]</div>`;
+          matGrid.appendChild(cell);
+        }
+      }
+    }
+
+    function draw() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const { e, mid, end, rad } = compute();
+      renderMatrixGrid(e);
+
+      ctx.fillStyle = '#0d1117';
+      ctx.fillRect(0, 0, w, h);
+
+      const scale = Math.min(w / 305, h / 185);
+      const ox = w * 0.45;
+      const oy = h * 0.80;
+      const toS = (pt) => ({ x: ox + pt.x * scale, y: oy - pt.y * scale });
+
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1;
+      for (let gx = -100; gx <= 150; gx += 50) {
+        const p = toS({ x: gx, y: 0 });
+        ctx.beginPath(); ctx.moveTo(p.x, 0); ctx.lineTo(p.x, h); ctx.stroke();
+      }
+      for (let gy = 0; gy <= 150; gy += 50) {
+        const p = toS({ x: 0, y: gy });
+        ctx.beginPath(); ctx.moveTo(0, p.y); ctx.lineTo(w, p.y); ctx.stroke();
+      }
+
+      drawArrow(16, oy, w - 16, oy, '#64748b', 1.4);
+      drawArrow(ox, h - 10, ox, 14, '#64748b', 1.4);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '12px Consolas, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText('+X', w - 18, oy + 16);
+      ctx.textAlign = 'left';
+      ctx.fillText('+Y', ox + 8, 22);
+
+      const s0 = toS(P0);
+      const sMid = toS(mid);
+      const sEnd = toS(end);
+      const accent = order === 'RT' ? '#22c55e' : '#3b82f6';
+
+      if (order === 'RT') {
+        drawArrow(s0.x, s0.y, sMid.x, sMid.y, accent, 2.8);
+        const r = Math.hypot(mid.x, mid.y) * scale;
+        if (rad > 0.02 && r > 2) {
+          ctx.save();
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 2.6;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.arc(ox, oy, r, 0, -rad, true);
+          ctx.stroke();
+          ctx.restore();
+        }
+      } else {
+        const r = Math.hypot(P0.x, P0.y) * scale;
+        if (rad > 0.02) {
+          ctx.save();
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 2.6;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.arc(ox, oy, r, 0, -rad, true);
+          ctx.stroke();
+          ctx.restore();
+        }
+        drawArrow(sMid.x, sMid.y, sEnd.x, sEnd.y, accent, 2.8);
+      }
+
+      // 起点 p0
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath(); ctx.arc(s0.x, s0.y, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f8fafc'; ctx.font = '12px Consolas, monospace'; ctx.textAlign = 'center';
+      ctx.fillText('p0(50,0)', s0.x, s0.y + 18);
+
+      // 中间点
+      ctx.fillStyle = '#eab308';
+      ctx.beginPath(); ctx.arc(sMid.x, sMid.y, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fde047';
+      ctx.fillText(`①(${mid.x.toFixed(0)},${mid.y.toFixed(0)})`, sMid.x, sMid.y - 10);
+
+      // 终点
+      ctx.fillStyle = accent;
+      ctx.beginPath(); ctx.arc(sEnd.x, sEnd.y, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#0d1117'; ctx.lineWidth = 1.8; ctx.stroke();
+      ctx.fillStyle = accent; ctx.font = 'bold 13px Consolas, monospace';
+      ctx.fillText(`②(${end.x.toFixed(1)}, ${end.y.toFixed(1)})`, sEnd.x, sEnd.y - 12);
+
+      const fmt = (p) => `(${p.x.toFixed(1)}, ${p.y.toFixed(1)}, 0)`;
+      if (order === 'RT') {
+        stepReadout.innerHTML = `
+          <div style="color:#fde047;">① 先平移 T：p0 → ${fmt(mid)}</div>
+          <div style="color:#4ade80;">② 再旋转 R：→ <strong>${fmt(end)}</strong></div>
+          <div style="color:#94a3b8;">注意黄框 e[12..13]：因为先平移后旋转，平移量也被旋转了！</div>`;
+      } else {
+        stepReadout.innerHTML = `
+          <div style="color:#fde047;">① 先旋转 R：p0 → ${fmt(mid)}</div>
+          <div style="color:#60a5fa;">② 再平移 T：→ <strong>${fmt(end)}</strong></div>
+          <div style="color:#94a3b8;">注意黄框 e[12..13]：先旋转后平移，平移量稳稳保持 (${tx}, 0)！</div>`;
+      }
+    }
+
+    ordBtns.forEach(b => b.addEventListener('click', () => {
+      order = b.dataset.order;
+      ordBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.order === order));
+      draw();
+    }));
+    slTx.addEventListener('input', () => { tx = Number(slTx.value); txVal.textContent = tx; draw(); });
+    slDeg.addEventListener('input', () => { deg = Number(slDeg.value); degVal.textContent = `${deg}°`; draw(); });
+    window.addEventListener('resize', draw);
+    draw();
+  </script>
+</body>
+</html>
