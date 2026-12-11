@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470">
+  <defs>
+    <marker id="qs-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171"/>
+    </marker>
+    <marker id="qs-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ade80"/>
+    </marker>
+    <marker id="qs-y" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="qs-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="qs-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <!-- 主背景 -->
+  <rect x="0" y="0" width="900" height="470" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="22" y="32" fill="#f1f5f9" font-family="'Microsoft YaHei', sans-serif" font-size="16" font-weight="bold">彻底拆解 p' = q · p · q⁻¹：四个符号是谁？为什么只存半角 θ/2 却转满一整份 θ？</text>
+  <line x1="18" y1="45" x2="882" y2="45" stroke="#30363d" stroke-width="1"/>
+
+  <!-- ==================== 顶部：公式四个符号一一拆箱 ==================== -->
+  <text x="22" y="69" fill="#93c5fd" font-family="'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="bold">一、先把公式里的 4 个符号认全（以「A(30,0,0) 绕 +Z 逆时针转 θ = 90°」为例）</text>
+
+  <!-- 盒子 1: p' -->
+  <rect x="20" y="80" width="190" height="86" rx="7" fill="#0d1117" stroke="#ef4444" stroke-width="1.3"/>
+  <text x="32" y="102" fill="#f87171" font-family="Consolas, monospace" font-size="15" font-weight="bold">p' (结果新点)</text>
+  <text x="32" y="123" fill="#e2e8f0" font-family="'Microsoft YaHei', sans-serif" font-size="11.5">转完之后的 3D 新坐标</text>
+  <text x="32" y="141" fill="#fca5a5" font-family="Consolas, monospace" font-size="11.5">本例 = (0, 30, 0, 0)</text>
+  <text x="32" y="157" fill="#94a3b8" font-family="'Microsoft YaHei', sans-serif" font-size="10.5">取前3位即 B(0,30,0)</text>
+
+  <text x="221" y="128" text-anchor="middle" fill="#f8fafc" font-family="Consolas, monospace" font-size="20" font-weight="bold">=</text>
+
+  <!-- 盒子 2: q -->
+  <rect x="234" y="80" width="202" height="86" rx="7" fill="#0d1117" stroke="#38bdf8" stroke-width="1.3"/>
+  <text x="246" y="102" fill="#38bdf8" font-family="Consolas, monospace" font-size="15" font-weight="bold">q (正向半角)</text>
+  <text x="246" y="123" fill="#e2e8f0" font-family="'Microsoft YaHei', sans-serif" font-size="11.5">装了旋转轴 + 半角 45°</text>
+  <text x="246" y="141" fill="#93c5fd" font-family="Consolas, monospace" font-size="11">w=cos45°, z=+sin45°</text>
+  <text x="246" y="157" fill="#bae6fd" font-family="Consolas, monospace" font-size="11">=(0, 0, +0.707, 0.707)</text>
+
+  <text x="447" y="128" text-anchor="middle" fill="#fbbf24" font-family="Consolas, monospace" font-size="20" font-weight="bold">·</text>
+
+  <!-- 盒子 3: p -->
+  <rect x="460" y="80" width="186" height="86" rx="7" fill="#0d1117" stroke="#eab308" stroke-width="1.3"/>
+  <text x="472" y="102" fill="#fbbf24" font-family="Consolas, monospace" font-size="15" font-weight="bold">p (待转原点)</text>
+  <text x="472" y="123" fill="#e2e8f0" font-family="'Microsoft YaHei', sans-serif" font-size="11.5">把 3D 点尾巴补 w=0</text>
+  <text x="472" y="141" fill="#fef08a" font-family="Consolas, monospace" font-size="11.5">本例 = (30, 0, 0, 0)</text>
+  <text x="472" y="157" fill="#94a3b8" font-family="'Microsoft YaHei', sans-serif" font-size="10.5">写作 30i（纯四元数）</text>
+
+  <text x="657" y="128" text-anchor="middle" fill="#fbbf24" font-family="Consolas, monospace" font-size="20" font-weight="bold">·</text>
+
+  <!-- 盒子 4: q^-1 -->
+  <rect x="670" y="80" width="210" height="86" rx="7" fill="#0d1117" stroke="#4ade80" stroke-width="1.3"/>
+  <text x="682" y="102" fill="#4ade80" font-family="Consolas, monospace" font-size="15" font-weight="bold">q⁻¹ (共轭/反向)</text>
+  <text x="682" y="123" fill="#e2e8f0" font-family="'Microsoft YaHei', sans-serif" font-size="11.5">w 不动，xyz 全加负号</text>
+  <text x="682" y="141" fill="#86efac" font-family="Consolas, monospace" font-size="11">w=cos45°, z=-sin45°</text>
+  <text x="682" y="157" fill="#bbf7d0" font-family="Consolas, monospace" font-size="11">=(0, 0, -0.707, 0.707)</text>
+
+  <!-- ==================== 下半区左：两步接力转满 90° 可视化 ==================== -->
+  <text x="22" y="192" fill="#fbbf24" font-family="'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="bold">二、两步接力演示：为什么「存半角 45°」乘完两遍，点刚好转满「一整份 90°」？</text>
+
+  <rect x="20" y="204" width="435" height="248" rx="8" fill="#0d1117" stroke="#eab308" stroke-width="1.2"/>
+  <text x="36" y="226" fill="#fde047" font-family="'Microsoft YaHei', sans-serif" font-size="13" font-weight="bold">在 XY 平面上亲眼看点 A 分两半跳到点 B：</text>
+
+  <!-- 坐标系原点 (125, 405), 半径 R = 148px -->
+  <line x1="80" y1="405" x2="365" y2="405" stroke="#475569" stroke-width="1.4" marker-end="url(#qs-m)"/>
+  <line x1="125" y1="432" x2="125" y2="238" stroke="#475569" stroke-width="1.4" marker-end="url(#qs-m)"/>
+  <text x="360" y="422" fill="#94a3b8" font-family="Consolas, monospace" font-size="11.5">+X (i)</text>
+  <text x="102" y="246" fill="#94a3b8" font-family="Consolas, monospace" font-size="11.5">+Y (j)</text>
+
+  <!-- 半径参考线 -->
+  <line x1="125" y1="405" x2="229.6" y2="300.4" stroke="#38bdf8" stroke-width="1.4" stroke-dasharray="4 3"/>
+
+  <!-- 第 1 段弧：0° -> 45° (半径 148, 从 (273,405) 到 (229.6, 300.4)) -->
+  <path d="M 273 405 A 148 148 0 0 0 234 305" fill="none" stroke="#38bdf8" stroke-width="3.2" marker-end="url(#qs-b)"/>
+  <text x="274" y="362" fill="#38bdf8" font-family="'Microsoft YaHei', sans-serif" font-size="12" font-weight="bold">第 1 步：左乘 q</text>
+  <text x="274" y="378" fill="#93c5fd" font-family="Consolas, monospace" font-size="11.5">先推前半程 +45°!</text>
+
+  <!-- 第 2 段弧：45° -> 90° (从 (229.6, 300.4) 到 (125, 257)) -->
+  <path d="M 229.6 300.4 A 148 148 0 0 0 132 257.5" fill="none" stroke="#4ade80" stroke-width="3.2" marker-end="url(#qs-g)"/>
+  <text x="195" y="254" fill="#4ade80" font-family="'Microsoft YaHei', sans-serif" font-size="12" font-weight="bold">第 2 步：右乘 q⁻¹</text>
+  <text x="195" y="270" fill="#86efac" font-family="Consolas, monospace" font-size="11.5">负负得正再推 +45°!</text>
+
+  <!-- 起点 p: (273, 405) -->
+  <circle cx="273" cy="405" r="7" fill="#facc15" stroke="#fef08a" stroke-width="2"/>
+  <text x="273" y="427" text-anchor="middle" fill="#fef08a" font-family="Consolas, monospace" font-size="11.5" font-weight="bold">起点 p(30,0,0)</text>
+
+  <!-- 中间态 q·p: (229.6, 300.4) -->
+  <circle cx="229.6" cy="300.4" r="6.5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/>
+  <text x="242" y="304" fill="#e0f2fe" font-family="Consolas, monospace" font-size="11.5" font-weight="bold">q·p = (21.2, 21.2, 0)</text>
+
+  <!-- 终点 p': (125, 257) -->
+  <circle cx="125" cy="257" r="7" fill="#ef4444" stroke="#fca5a5" stroke-width="2"/>
+  <text x="58" y="261" fill="#fca5a5" font-family="Consolas, monospace" font-size="11.5" font-weight="bold">终点 B</text>
+  <text x="48" y="277" fill="#fca5a5" font-family="Consolas, monospace" font-size="11">(0,30,0)</text>
+
+  <!-- ==================== 下半区右：为什么左右各推 45° + 为什么不会抵消 ==================== -->
+  <rect x="470" y="204" width="410" height="248" rx="8" fill="#0d1117" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="486" y="226" fill="#38bdf8" font-family="'Microsoft YaHei', sans-serif" font-size="13" font-weight="bold">三、最烧脑的问题：q⁻¹ 带负号，为什么没把旋转抵消？</text>
+
+  <!-- 左乘效应 -->
+  <rect x="486" y="240" width="378" height="60" rx="6" fill="#172554" stroke="#3b82f6"/>
+  <text x="498" y="260" fill="#93c5fd" font-family="'Microsoft YaHei', sans-serif" font-size="12" font-weight="bold">第 1 步左乘 q · p（半角 +45°）：</text>
+  <text x="498" y="279" fill="#e2e8f0" font-family="'Microsoft YaHei', sans-serif" font-size="11.5">• 3D 平面内：逆时针转了 +45°</text>
+  <text x="498" y="294" fill="#fca5a5" font-family="'Microsoft YaHei', sans-serif" font-size="11.5">• 副作用（4D 维度）：把点歪出了 3D 空间（+45° 歪斜）</text>
+
+  <!-- 右乘效应 -->
+  <rect x="486" y="309" width="378" height="66" rx="6" fill="#052e16" stroke="#16a34a"/>
+  <text x="498" y="329" fill="#86efac" font-family="'Microsoft YaHei', sans-serif" font-size="12" font-weight="bold">第 2 步右乘 q⁻¹（反向共轭，关键救场！）：</text>
+  <text x="498" y="348" fill="#4ade80" font-family="'Microsoft YaHei', sans-serif" font-size="11.5">• 3D 平面内：右乘顺序反 + q⁻¹ 带负号 → 负负得正再转 +45°！</text>
+  <text x="498" y="365" fill="#bbf7d0" font-family="'Microsoft YaHei', sans-serif" font-size="11.5">• 4D 维度：反向拉回 -45° → 副作用彻底清零，回到 3D！</text>
+
+  <!-- 最终总结公式条 -->
+  <rect x="486" y="385" width="378" height="54" rx="6" fill="#422006" stroke="#eab308" stroke-width="1.3"/>
+  <text x="498" y="405" fill="#fde047" font-family="'Microsoft YaHei', sans-serif" font-size="12" font-weight="bold">合体结算：+45° + 45° = 90°（且 4D 歪斜 = 0）！</text>
+  <text x="498" y="425" fill="#fef08a" font-family="'Microsoft YaHei', sans-serif" font-size="11.5">这就是为什么 w 必须存半角 cos(θ/2)：存整角 90° 会转成 180°！</text>
+</svg>
