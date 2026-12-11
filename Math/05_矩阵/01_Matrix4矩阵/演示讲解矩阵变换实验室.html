@@ -298,7 +298,7 @@
     <section class="card">
       <div class="header">
         <h1>Three.js Matrix4 交互实验室 &amp; 原理速通页</h1>
-        <p>低调深灰离线版 · 上方实时拖滑块看 16 格变化，下方 4 张卡片同步讲清底层逻辑</p>
+        <p>低调深灰离线版 · 上方实时拖滑块看 16 格变化，下方从「零基础第 0 步」一路讲清底层逻辑</p>
       </div>
 
       <div class="controls">
@@ -349,19 +349,39 @@
       </div>
     </section>
 
+    <!-- ================= 下方：零基础第 0 步（整行卡片） ================= -->
+    <section class="card">
+      <h2 class="section-title"><span class="badge">00</span>零基础先看这 30 秒：矩阵到底是什么？为什么非要拿它 × p？</h2>
+      <p class="desc">3D 模型由几千上万个点 <code>p = (x, y, z)</code> 组成。想把模型挪动、旋转或放大，电脑就要把每个点 <code>p</code> 算成新点 <code>p'</code>。把<strong>矩阵 M</strong> 当成一台<strong>「坐标加工机器（配方表）」</strong>，<strong>× p</strong> 就是把原始点 <code>p</code> 塞进这台机器里算一遍！</p>
+      <div class="step-box accent-blue">
+        <strong>① 为什么非要相乘 <code>(R × T) × p = R × (T × p)</code>？</strong><br />
+        • 右边 <code>R × (T × p)</code>：10 万个顶点每个都要过 2 道机器（先算平移，再算旋转，共 20 万次）。<br />
+        • 左边 <code>(R × T) × p</code>：先把两台机器<strong>提前焊成 1 台总机器</strong>（只焊 1 次），再把 10 万个点一次性塞给显卡算完！<br />
+        <strong>② 什么叫「列向量右乘」？</strong>（纯粹是排版规矩）<br />
+        矩阵乘法只有一条死口诀：<strong>左边取一横行 × 右边取一竖列，对应两两相乘再全相加</strong>。Three.js 把点 <code>p</code> <strong>竖着写成一列</strong>（列向量），所以只能放在矩阵的<strong>右边</strong>配合「横行撞竖列」；也因此最靠近 <code>p</code> 的最右边矩阵最先执行！
+      </div>
+      <div class="code-block"><span class="hl-muted">// 真数字手算一遍：把点 p=(50,0,0) 沿 X 平移 +50（给点补尾巴 w=1，按「左横行 × 右竖列」算）</span>
+   平移矩阵 T（4横行×4竖列）       竖着写的点 p        逐行两两相乘再相加：
+┌  1    0    0   <span class="hl-sand">50</span> ┐           ┌ 50 ┐  ← x       第1行 x' = (1×50)+(0×0)+(0×0)+(<span class="hl-sand">50×1</span>) = <span class="hl-green">100</span>
+│  0    1    0    0 │     ×     │  0 │  ← y       第2行 y' = (0×50)+(1×0)+(0×0)+( 0×1) =   0
+│  0    0    1    0 │           │  0 │  ← z       第3行 z' = (0×50)+(0×0)+(1×0)+( 0×1) =   0
+└  0    0    0    1 ┘           └  <span class="hl-sand">1</span> ┘  ← 尾巴w   第4行 w' = (0×50)+(0×0)+(0×0)+( 1×1) =   1</div>
+    </section>
+
     <!-- ================= 下方：4 大模块详细讲解 ================= -->
     <section class="explain-grid">
       <!-- 模块 1 -->
       <article class="card">
-        <h2 class="section-title"><span class="badge">01</span>为什么 3D 坐标只有 (x, y, z)，矩阵偏要做 4×4？</h2>
-        <p class="desc">3×3 矩阵每一行只能做<strong>乘法组合</strong>（如 <code>a·x + b·y + c·z</code>），能做缩放和旋转，但<strong>变不出「加一个常数 +Tx」的平移操作</strong>。</p>
+        <h2 class="section-title"><span class="badge">01</span>尾巴 1 vs 0 有啥用？最后一行 [0,0,0,1] 干嘛的？</h2>
+        <p class="desc">3×3 矩阵每行只能算 <code>a·x + b·y + c·z</code>，原点 <code>(0,0,0)</code> 怎么乘都是 <code>0</code> 搬不走。加了第 4 列和尾巴 <code>1</code>，用上面的 <code>50 × 1</code> 假装乘法，才悄悄变出了加法 <code>+ 50</code>！</p>
         <div class="step-box accent-sand">
-          <strong>数学绝招（齐次坐标）：</strong>给每个 3D 点尾巴硬贴一个 <code>1</code>，变成 <code>(x, y, z, 1)</code>；把平移量 <code>Tx, Ty, Tz</code> 放进矩阵第 4 列，乘法立刻变出加法：<br />
-          <span class="hl-sand">x' = 1·x + 0·y + 0·z + Tx·1 = x + Tx</span>
+          <strong>尾巴 w 是「平移总开关」：</strong><br />
+          • <strong>3D 坐标点</strong> <code>(x, y, z, 1)</code>：尾巴是 <code>1</code> → 开关打开 → <code>50 × 1 = +50</code>，点会被平移搬走。<br />
+          • <strong>3D 方向向量</strong> <code>(x, y, z, 0)</code>：尾巴是 <code>0</code> → 开关关闭 → <code>50 × 0 = 0</code>！就像你拿着朝正东的指南针往东走 50 米，你的位置变了，但指南针朝向绝不能变！
         </div>
         <ul class="compact">
-          <li><strong>3D 点</strong> <code>(x, y, z, 1)</code>：尾巴是 <code>1</code> → 乘上平移列会加上 <code>Tx</code>，点会被搬走。</li>
-          <li><strong>3D 方向向量</strong> <code>(x, y, z, 0)</code>：尾巴是 <code>0</code> → <code>Tx × 0 = 0</code>，平移不会改变箭头朝向！</li>
+          <li><strong>最后一行 <code>[0, 0, 0, 1]</code> 作用①（保住尾巴，才能连乘）</strong>：算完后把尾巴原封不动传出去（<code>1→1</code>，<code>0→0</code>），保证 4×4 还能继续接下一个矩阵 <code>T × R × S</code>！</li>
+          <li><strong>作用②（透视相机彩蛋）</strong>：普通变换矩阵底行永远固定 <code>[0,0,0,1]</code>；只有相机透视投影时会把深度 <code>z</code> 塞进 <code>w'</code>，实现「近大远小」。</li>
         </ul>
       </article>
 
